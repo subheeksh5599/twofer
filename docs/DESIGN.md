@@ -94,3 +94,44 @@ The relayer is the app's cost, paid once per user. It should only relay authoriz
 
 The input shape matches the `calls[]` array of the standard wallet batch-call API (`{ to, value, data }`), so app code written for batch calls on other chains carries over.
 
+## Decision rule, in order
+
+Every check returns a reason code on failure. The order is fixed so the code is deterministic.
+
+1. `msg.sender == ctx.sender`, else `SenderMismatch`.
+2. `ctx.chainId == 688689`, else `WrongChain`.
+3. Not paused, else `Paused`.
+4. `ctx.calls.length == 1`, `ctx.calls[0].value == 0`, else `BadCall`.
+5. `ctx.gasLimit <= maxGasPerTx`, else `GasAboveCap`.
+6. Read `ctx.sender.code`:
+   - empty: `(to, selector)` on the single-call allowlist, else `NotAllowed`; go to 9.
+   - 23 bytes starting `0xef0100`: the executor address must be pinned and its `codehash` must match, else `UnknownExecutor`.
+7. `calls[0].to == ctx.sender`, selector `0xe9ae5c53`, mode word exactly `0x01` followed by 31 zero bytes, else `BadMode`.
+8. Decode the inner calls. `1 <= n <= 4`. Recipe id from `payerData`. For each inner call `i`:
+   - `value == 0`, else `InnerValue`;
+   - `to` is not the sender, this sponsor or the `SponsorRegistry`, else `ForbiddenTarget`;
+   - `(to, selector)` equals recipe step `i`, else `NotInRecipe`;
+   - every argument condition of step `i` holds, else `ArgumentRefused` with the step and argument index.
+   Extra or missing steps: `NotInRecipe`.
+9. `reserve = gasLimit × maxFeePerGas`. The sender's quota must cover it, else `InsufficientQuota`.
+10. Write the sender's quota, emit `Approved(sender, nonce, recipeId, reserve, remaining, policyHash)`, return `true`.
+
+## Reason codes
+
+| Code | Name | Meaning |
+|---|---|---|
+| 0 | `Approved` | Paid |
+| 1 | `SenderMismatch` | Caller is not the sender the context describes |
+| 2 | `WrongChain` | Context is for another chain |
+| 3 | `Paused` | Sponsor paused by the owner |
+| 4 | `BadCall` | Not one call, or value attached |
+| 5 | `GasAboveCap` | Gas limit above the per-transaction cap |
+| 6 | `NotAllowed` | Plain account calling something off the single-call allowlist |
+| 7 | `UnknownExecutor` | Delegated to code that is not pinned |
+| 8 | `BadMode` | Not a self-call to `execute` in single-batch mode |
+| 9 | `InnerValue` | An inner call carries value |
+| 10 | `ForbiddenTarget` | An inner call targets the account, the sponsor or the registry |
+| 11 | `NotInRecipe` | Inner calls do not match the named recipe |
+| 12 | `ArgumentRefused` | An argument breaks a recipe condition |
+| 13 | `InsufficientQuota` | Sender's quota cannot cover the reservation |
+
