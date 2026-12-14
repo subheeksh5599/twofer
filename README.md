@@ -24,3 +24,16 @@ On Pharos, a sponsored transaction (type `0x53`) carries **exactly one call**. S
 ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 ```
 
+## Live status
+
+| Surface | Status | The evidence |
+|---|---|---|
+| Twofer sponsor contract (`TwoferSponsor`) | Not built | Specified in [docs/DESIGN.md](docs/DESIGN.md#the-sponsor-twofersponsor) |
+| Batch executor (`TwoferExecutor`, ERC-7821) | Not built | Specified in [docs/DESIGN.md](docs/DESIGN.md#the-executor-twoferexecutor) |
+| SDK (`twofer.activate`, `twofer.send`) | Not built | Specified in [docs/DESIGN.md](docs/DESIGN.md#the-sdk) |
+| EIP-7702 on Atlantic | **Live on the chain** | Type-`0x04` tx included at block 31872311, account code reads `0xef0100…` ([evidence](docs/EVIDENCE.md#eip-7702-is-live-on-atlantic)) |
+| Activating a never-funded account with no PHRS | **Seen on the chain** | One relayer-paid type-`0x04` tx moved a zero-balance account from nonce 0 to 1, balance 0 before and after ([evidence](docs/EVIDENCE.md#a-never-funded-account-activated-with-zero-phrs)) |
+| A `0x53` sent from a delegated account | Day-one check | The spec allows it: "The sender account MUST have empty code or delegation code" ([evidence](docs/EVIDENCE.md#what-the-0x53-spec-says)) |
+| Standard contracts on Atlantic (Permit2, Multicall3, CREATE2 deployer) | **Live on the chain** | `eth_getCode` reads ([evidence](docs/EVIDENCE.md#standard-contracts-already-on-atlantic)) |
+| Boundary verification receipts | Not run | Plan in [docs/VERIFICATION.md](docs/VERIFICATION.md) |
+
