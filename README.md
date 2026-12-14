@@ -133,3 +133,51 @@ Two things cross the boundary from the user: a 7702 authorization, once, and sig
 4. The body runs. The executor checks `msg.sender == address(this)` and makes both calls with the user as `msg.sender`. If either reverts, both revert.
 5. The registry settles the real fee, `gasUsed × effectiveGasPrice`, from the sponsor's vault at the end of the block.
 
+## Where each guarantee is enforced
+
+| Guarantee | Where | Test |
+|---|---|---|
+| Only the real sender's quota is spent | `TwoferSponsor.willPay`: `msg.sender == ctx.sender`, one slot per sender | planned |
+| Only known executor code runs | `willPay`: delegation prefix and pinned codehash | planned |
+| No batch-of-batches, no opData, no delegatecall | `willPay`: exact mode word | planned |
+| Every inner call is in the recipe | `willPay`: recipe step match | planned |
+| No allowance left behind | `willPay`: `approve.amount == next.amountIn` and `approve.spender == next.target` | planned |
+| Output goes to the sender | `willPay`: recipient argument equals `ctx.sender` | planned |
+| Nobody else can drive the account | `TwoferExecutor.execute`: `msg.sender == address(this)` | planned |
+| Parallel execution kept | `willPay` writes only the sender's quota slot | planned |
+
+## Who controls what
+
+| Party | Can | Cannot |
+|---|---|---|
+| Sponsor owner | Add or retire recipes, pin executor codehashes, set the gas cap, pause, fund the vault | Move user tokens, spend one user's quota for another, change the code at a user's address |
+| Activation relayer | Submit the user's signed 7702 authorization, paying its gas | Choose the delegate, act for the user, touch the sponsor |
+| User | Send recipe batches, re-delegate or clear delegation at any time | Get a non-recipe batch paid for |
+
+## Attack → test
+
+| The abuse | Expected answer | Test |
+|---|---|---|
+| Account with no quota claims another sender's identity | Declined, no quota touched | planned |
+| A third call smuggled into an approve + swap batch | Declined: not in the recipe | planned |
+| Approve to a spender that is not the next call's target | Declined | planned |
+| Approve for more than the swap spends | Declined: would leave an allowance | planned |
+| Swap output sent to another address | Declined | planned |
+| Batch-of-batches or opData mode | Declined: wrong mode word | planned |
+| Inner call to the account, the sponsor or the registry | Declined | planned |
+| Account delegated to unknown code | Declined: codehash not pinned | planned |
+| Inner or outer value, or gas limit above the cap | Declined | planned |
+| A stranger calls the user's `execute` directly | Reverts in the executor | planned |
+
+The full list, with the accounts and the evidence each case records, is in [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+## Expected protocol behaviour vs a real discrepancy
+
+| Observation | Verdict |
+|---|---|
+| An approved batch whose swap reverts still uses quota and is paid by the sponsor | Expected: approved `willPay` writes survive a body revert |
+| The quota drops by `gasLimit × maxFeePerGas` while the vault drops by less | Expected: reservation before execution, settlement after |
+| A declined `0x53` that is included charges the sender | Expected protocol rule |
+| A declined batch changes any other sender's quota | Discrepancy |
+| An allowance is non-zero after any Twofer batch | Discrepancy |
+
