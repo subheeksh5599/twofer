@@ -1,0 +1,79 @@
+{
+  "base": "http://localhost:8817",
+  "wallet": "0x0b9c21d3e74f16caA593935422aCC1622BF1d119",
+  "startedAt": "2026-12-14T12:19:53.906Z",
+  "walletTxs": [
+    "0xf1701d403bd8a4e0ac980182d541e5e6d8a1169a0d2f5ddad320b85fbad1f3a3",
+    "0x7471329c4b3a457b48ed70e0d265dc133902051b0ace1f322ca5cc3516cbf010",
+    "0x6711d55de91643c506299123629b0d8556157a350e7c07480d06fbe3892b7587"
+  ],
+  "steps": [
+    {
+      "name": "connected",
+      "at": "2026-12-14T12:19:55.120Z",
+      "wallet": "0x0b9c21d3e74f16caA593935422aCC1622BF1d119"
+    },
+    {
+      "name": "twofer account created",
+      "at": "2026-12-14T12:19:55.180Z",
+      "twofer": "0x109f9D012BaAf979ed60ACADf3A72ef6102Cd737"
+    },
+    {
+      "name": "wallet funded activation gas",
+      "at": "2026-12-14T12:19:58.538Z",
+      "tx": "0xf1701d403bd8a4e0ac980182d541e5e6d8a1169a0d2f5ddad320b85fbad1f3a3"
+    },
+    {
+      "name": "activated (type 0x04 from the account)",
+      "at": "2026-12-14T12:20:02.551Z",
+      "code": "0xef010047854a7dc22e407387ca342f97b1734ddad55c50",
+      "log": "Activate (type 0x04)\nConfirmed\n0xd5bd0d2b…f276b8\nInspect"
+    },
+    {
+      "name": "faucet drip",
+      "at": "2026-12-14T12:20:05.863Z",
+      "tx": "0x7471329c4b3a457b48ed70e0d265dc133902051b0ace1f322ca5cc3516cbf010"
+    },
+    {
+      "name": "over-approval refused by the deployed sponsor",
+      "at": "2026-12-14T12:20:06.787Z",
+      "refusal": "TwoferSponsor refuses: 12 ArgumentRefused at inner call 0, argument 1. Twofer will not sign it.",
+      "sendDisabled": true
+    },
+    {
+      "name": "honest batch approved by preflight",
+      "at": "2026-12-14T12:20:07.751Z"
+    },
+    {
+      "name": "send with TwoferSponsor as payer",
+      "at": "2026-12-14T12:20:08.776Z",
+      "nodeAnswer": "One 0x53, TwoferSponsor pays: errcode: 164, errmsg: TX_SPONSOR_BELOW_WATER_LEVEL",
+      "log": null
+    },
+    {
+      "name": "approve + swap as one 0x53, public faucet sponsor pays",
+      "at": "2026-12-14T12:20:12.125Z",
+      "log": "One 0x53, public faucet sponsor pays\nConfirmed\n0x741453cf…642467\nInspect\nPHRS change 0, allowance left 0",
+      "tx": "0x741453cf47fc5769476e41484c1ecb71736d9a2cdb4b2af6df2deea95b642467"
+    },
+    {
+      "name": "wallet locked 0.001 PHRS for TwoferSponsor",
+      "at": "2026-12-14T12:20:44.698Z",
+      "tx": "0x6711d55de91643c506299123629b0d8556157a350e7c07480d06fbe3892b7587"
+    },
+    {
+      "name": "owner actions disabled for a non-owner wallet",
+      "at": "2026-12-14T12:20:44.701Z",
+      "pauseEnabled": false
+    },
+    {
+      "name": "inspect",
+      "at": "2026-12-14T12:20:46.217Z",
+      "text": "Toggle Sidebar Console/Inspect a tx Block 34,626,697 0x0b9c…d119 0.018 PHRS Inspect a transaction Who paid, what it cost the sender, and what TwoferSponsor decides about it, replayed at the block before it landed. Transaction hash Inspect The zero-PHRS approve + swap The self-paid batch Gas paid by The public faucet sponsor Type 0x53 Sender’s PHRS change in that block 0 PHRS Charged 0.00012759 PHRS for 127,591 gas The batch Ran Block 34,626,654 What TwoferSponsor decides Would refuse 11 NotInRecipe · recipe (none) Another payer covered this one. This is what TwoferSponsor would have said had i"
+    }
+  ],
+  "httpErrors": [
+    "400 https://atlantic.dplabs-internal.com/"
+  ],
+  "finishedAt": "2026-12-14T12:20:46.334Z"
+}
