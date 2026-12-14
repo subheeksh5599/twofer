@@ -82,3 +82,11 @@ The Pharos `0x53` spec says `calls` "MUST contain exactly one element". A plain 
 
 The obvious workaround makes it worse. EIP-7702 lets an account run code and call itself, so a sponsor could allowlist "calls to the sender". That pays for anything the account's code does, which is a blank cheque.
 
+## What I am building
+
+1. **`TwoferSponsor`**, a `willPay` policy contract. Plain accounts get a normal single-call allowlist. Delegated accounts get batch checks: pinned executor codehash, ERC-7821 single-batch mode only, every inner call matched against a recipe, every constrained argument checked.
+2. **`TwoferExecutor`**, a minimal ERC-7821 batch executor deployed through the standard CREATE2 deployer. It runs only when the account calls itself, so nobody else can drive it.
+3. **Recipes**: approve + swap, approve + deposit, and a single `approve(token, Permit2)` for accounts that do not delegate. Written as JSON, compiled into an on-chain rule table. See [docs/RECIPES.md](docs/RECIPES.md).
+4. **An SDK**: `twofer.activate()` gets the user's 7702 authorization signed and relayed in one type-`0x04` transaction, `twofer.send(calls)` builds and signs the `0x53`, and a preflight names the exact inner call and argument that would be refused.
+5. **A verification harness**, `make verify`: activates the reviewer's fresh accounts, runs every boundary case on Atlantic and prints the fee-attribution and allowance tables. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
