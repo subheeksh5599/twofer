@@ -1,4 +1,4 @@
-import { BookOpenCheck, FlaskConical, Landmark, LayoutGrid, ListChecks, ScanSearch, Undo2 } from "lucide-react"
+import { ArrowLeftRight, BookOpenCheck, FileSearch, FlaskConical, Landmark, LayoutGrid, ListChecks, ScanSearch, SlidersHorizontal, Undo2 } from "lucide-react"
 
 import {
   Sidebar,
@@ -16,9 +16,12 @@ import {
 import { href, useRoute, type Route } from "@/lib/router"
 
 export const NAV: { route: Route; title: string; icon: typeof LayoutGrid }[] = [
+  { route: "app", title: "Try Twofer", icon: ArrowLeftRight },
   { route: "overview", title: "Overview", icon: LayoutGrid },
   { route: "check", title: "Check a batch", icon: FlaskConical },
+  { route: "inspect", title: "Inspect a tx", icon: FileSearch },
   { route: "sponsor", title: "Sponsor", icon: Landmark },
+  { route: "manage", title: "Manage", icon: SlidersHorizontal },
   { route: "account", title: "Accounts", icon: ScanSearch },
   { route: "recipes", title: "Recipes", icon: ListChecks },
   { route: "evidence", title: "Evidence", icon: BookOpenCheck },

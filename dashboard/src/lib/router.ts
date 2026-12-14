@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react"
 
 /** Hash routes (/dashboard/#/check) so any static host serves the console without rewrites. */
-export const ROUTES = ["overview", "check", "sponsor", "account", "recipes", "evidence"] as const
+export const ROUTES = ["app", "overview", "check", "inspect", "sponsor", "manage", "account", "recipes", "evidence"] as const
 export type Route = (typeof ROUTES)[number]
 
 function read(): { route: Route; query: URLSearchParams } {
   const raw = window.location.hash.replace(/^#\/?/, "")
   const [path, qs = ""] = raw.split("?")
-  const route = (ROUTES as readonly string[]).includes(path) ? (path as Route) : "overview"
+  const route = (ROUTES as readonly string[]).includes(path) ? (path as Route) : "app"
   return { route, query: new URLSearchParams(qs) }
 }
 

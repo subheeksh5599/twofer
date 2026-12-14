@@ -12,8 +12,11 @@ import { EvidencePage } from "@/pages/evidence"
 import { OverviewPage } from "@/pages/overview"
 import { RecipesPage } from "@/pages/recipes"
 import { SponsorPage } from "@/pages/sponsor"
+import { AppPage } from "@/pages/app"
+import { InspectPage } from "@/pages/inspect"
+import { ManagePage } from "@/pages/manage"
 
-const PAGES = { overview: OverviewPage, check: CheckPage, sponsor: SponsorPage, account: AccountPage, recipes: RecipesPage, evidence: EvidencePage }
+const PAGES = { app: AppPage, inspect: InspectPage, manage: ManagePage, overview: OverviewPage, check: CheckPage, sponsor: SponsorPage, account: AccountPage, recipes: RecipesPage, evidence: EvidencePage }
 
 export function App() {
   const { route } = useRoute()
