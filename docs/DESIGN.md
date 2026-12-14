@@ -70,3 +70,27 @@ function execute(bytes32 mode, bytes calldata executionData) external payable {
 - **No storage.** Nothing collides with storage a previous delegate left behind.
 - **Deployed through the standard CREATE2 deployer** at `0x4e59b44847b379578588920cA78FbF26c0B4956C`, which is live on Atlantic. Anyone can recompute the address from the published init code, and the sponsor pins the runtime codehash.
 
+## Activation with zero PHRS
+
+A `0x53` has 14 fields and no authorization list, so delegation always takes a separate EIP-7702 (type `0x04`) transaction. That transaction can be paid by anyone:
+
+1. The user signs an authorization `(chainId = 688689, address = TwoferExecutor, nonce = 0)`. The chain id is set, never 0, so it cannot be replayed on another chain.
+2. The app's relayer sends one type-`0x04` transaction carrying it and pays its gas.
+3. The account now exists (nonce 1) and runs the executor's code, with no PHRS ever sent to it.
+
+This was observed on Atlantic in a third party's run: a never-funded account went from nonce 0 to 1 with balance 0 before and after ([evidence](EVIDENCE.md#a-never-funded-account-activated-with-zero-phrs)).
+
+The relayer is the app's cost, paid once per user. It should only relay authorizations whose `address` is the pinned executor, and rate-limit per address.
+
+## The SDK
+
+| Call | Does |
+|---|---|
+| `twofer.activate(account)` | Signs the 7702 authorization and hands it to the relayer; waits until the account's code is the executor delegation |
+| `twofer.build(calls, recipe)` | Encodes ERC-7821 `executionData` and the `execute` call to the account itself |
+| `twofer.preflight(tx)` | Runs `check` with `eth_call` from the real sender, simulates the batch, returns the reason code and the offending call and argument |
+| `twofer.send(calls, recipe)` | Sizes gas, signs the `0x53` with `payer = TwoferSponsor`, broadcasts, waits for the receipt |
+| `twofer.explain(txHash)` | Attributes the fee: who paid, what was reserved, the sender's balance change, the allowance after |
+
+The input shape matches the `calls[]` array of the standard wallet batch-call API (`{ to, value, data }`), so app code written for batch calls on other chains carries over.
+
