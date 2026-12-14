@@ -87,6 +87,13 @@ export function CheckPage() {
   const [delegateHash, setDelegateHash] = useState<Hex | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
   const [pinDelegate, setPinDelegate] = useState(true)
+  const [retry, setRetry] = useState(0)
+  // if the sender read failed (rate limit, network), try again every 5 s until it lands
+  useEffect(() => {
+    if (!readError) return
+    const t = setTimeout(() => setRetry((n) => n + 1), 5000)
+    return () => clearTimeout(t)
+  }, [readError, retry])
 
   const set = <K extends keyof Form>(k: K) => (v: Form[K]) => {
     setPreset("")
@@ -114,7 +121,7 @@ export function CheckPage() {
       live = false
       clearTimeout(t)
     }
-  }, [form.sender])
+  }, [form.sender, retry])
 
   const result = useMemo(() => {
     if (!head || !account) return null
