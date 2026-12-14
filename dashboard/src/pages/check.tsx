@@ -60,12 +60,12 @@ function VerdictCard({ v, gasPrice }: { v: Verdict; gasPrice: bigint }) {
       key={v.reason ?? "ok"}
       className={cn(
         "rounded-2xl px-6 py-5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200",
-        refused ? "bg-coral text-[#3d0d04]" : "bg-primary text-primary-foreground",
+        refused ? "bg-coral text-coral-foreground" : "bg-primary text-primary-foreground",
       )}
       aria-live="polite"
     >
       <p className="text-sm opacity-80">{refused ? "Declined before anything runs" : "Every check that can run today passes"}</p>
-      <p className="num mt-1 text-[30px] leading-tight font-medium tracking-[-0.01em]">
+      <p className="num mt-1 text-[28px] leading-tight font-medium">
         {refused ? `${reason?.code} ${reason?.name}` : "0 Approved"}
       </p>
       <p className="mt-2 text-[15px]">
@@ -144,7 +144,7 @@ export function CheckPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Check a batch"
-        sentence="Build the transaction the SDK would sign and run the sponsor's decision rule on it, step by step."
+        sentence="Build the transaction the SDK would sign and run the sponsor's decision rule on it, step by step"
       />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Examples">

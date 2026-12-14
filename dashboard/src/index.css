@@ -70,6 +70,7 @@
   --color-coral: var(--coral);
   --color-coral-ink: var(--coral-ink);
   --color-coral-soft: var(--coral-soft);
+  --color-coral-foreground: var(--coral-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -98,7 +99,7 @@
   --accent-foreground: #16309a;
   --destructive: #b4232c;
   --border: #e3e3ec;
-  --input: #a9adc4;
+  --input: #858aa3;
   --ring: #1d43cc;
   --success: #17703f;
   --success-soft: #e7f4ec;
@@ -107,6 +108,7 @@
   --coral: #fd8c78;
   --coral-ink: #9b2c18;
   --coral-soft: #fff0ea;
+  --coral-foreground: #0b1a4a;
   --sidebar: #f0f0f5;
   --sidebar-foreground: #0b1a4a;
   --sidebar-primary: #1d43cc;
