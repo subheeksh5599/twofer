@@ -1,3 +1,8 @@
+/* Hallmark · checked: 2026-12-14 · shape: app screen · genre: modern-minimal (inferred) · theme: the landing's own (Inter, Instrument Sans, Geist Mono, blue #1d43cc, coral verdict)
+ * nav: inset sidebar, five task routes · signature: the live block height in the header · states: loading, error, full · contrast: pass · v2.0.0
+ * built: the project · redesign: polish (unslop pass first, Hallmark as the checker) */
+/* Hallmark · waive F18 · "sidebar-gap" is the template sidebar's zero-height spacer and "sidebar-trigger" a 28px icon button; neither is a media slot */
+/* Hallmark · dismissed F25 · the evidence table drops its Recorded column under md and shows it under each claim, so the claim and its result stay in view */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./styles/shadcn-variants.css";
@@ -85,12 +90,12 @@
   --radius: 0.625rem;
   --background: #f6f6f9;
   --foreground: #0b1a4a;
-  --card: #ffffff;
+  --card: #fdfdff;
   --card-foreground: #0b1a4a;
-  --popover: #ffffff;
+  --popover: #fdfdff;
   --popover-foreground: #0b1a4a;
   --primary: #1d43cc;
-  --primary-foreground: #ffffff;
+  --primary-foreground: #f7f8ff;
   --secondary: #eeeef4;
   --secondary-foreground: #0b1a4a;
   --muted: #f0f0f5;
@@ -112,7 +117,7 @@
   --sidebar: #f0f0f5;
   --sidebar-foreground: #0b1a4a;
   --sidebar-primary: #1d43cc;
-  --sidebar-primary-foreground: #ffffff;
+  --sidebar-primary-foreground: #f7f8ff;
   --sidebar-accent: #e4e5ef;
   --sidebar-accent-foreground: #0b1a4a;
   --sidebar-border: #e3e3ec;
