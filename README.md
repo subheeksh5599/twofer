@@ -181,3 +181,35 @@ The full list, with the accounts and the evidence each case records, is in [docs
 | A declined batch changes any other sender's quota | Discrepancy |
 | An allowance is non-zero after any Twofer batch | Discrepancy |
 
+## Build plan
+
+The step-by-step plan, each step with its acceptance test, is in [docs/BUILD.md](docs/BUILD.md). The first step decides whether the rest is worth building: send one `0x53` from a delegated account on Atlantic.
+
+## Limitations
+
+- **One unverified platform behaviour.** A `0x53` from a delegated account is allowed by the spec but not yet seen live. It is day-one check D1.
+- **Recipes, not a language.** Twofer ships three recipes. Each new one is a reviewed addition, not free-form conditions.
+- **Gas for decoding.** Checking a batch inside `willPay` costs gas that comes out of the transaction's limit. Batches are capped at 4 inner calls, and the cost per call will be measured and published.
+- **Reverts still cost the sponsor.** All-or-nothing protects the user's allowance, not the sponsor's gas.
+- **A self-deployed sponsor must lock the registry's water level** before it can sponsor anything.
+
+## Security
+
+- No keys are committed. `.env.example` lists the variables with empty values.
+- `willPay` reads no block values and makes no external calls, so every node reaches the same decision.
+- Report a vulnerability privately to the repository owner through GitHub before opening an issue.
+
+## Documentation
+
+| File | What it holds |
+|---|---|
+| [docs/PITCH.md](docs/PITCH.md) | The full technical pitch |
+| [docs/DESIGN.md](docs/DESIGN.md) | Contracts, decision rule, threat model, platform traps, day-one checks |
+| [docs/RECIPES.md](docs/RECIPES.md) | Recipe format and the three shipped recipes |
+| [docs/VERIFICATION.md](docs/VERIFICATION.md) | Boundary cases, accounts, and what each one records |
+| [docs/BUILD.md](docs/BUILD.md) | Build steps with acceptance tests |
+| [docs/EVIDENCE.md](docs/EVIDENCE.md) | Every figure and platform fact with its source |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
