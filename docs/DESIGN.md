@@ -162,3 +162,28 @@ Atlantic schedules transactions in parallel and detects conflicts by contract an
 
 Out of scope: a malicious token or router that is itself on a recipe. Recipes are reviewed additions for that reason.
 
+## Platform rules that shape the design
+
+| Rule | Source | Effect on Twofer |
+|---|---|---|
+| `calls` has exactly one element | `0x53` spec | Batching must happen inside the account's code |
+| Sender code must be empty or a delegation | `0x53` spec | Two paths, chosen by the code prefix |
+| `willPay` is a non-static call as the sender, depth 1 | `0x53` spec | `msg.sender == ctx.sender` is the identity check |
+| Approved `willPay` writes survive a body revert | `0x53` spec | A reverted batch still spends quota |
+| No authorization list in `0x53` | `0x53` spec (14 fields) | Delegation is a separate type-`0x04` transaction |
+| `willPay` must be deterministic | Sponsor policy notes | No block values, no external calls |
+| Settlement per block: `min(owed, L_prev, L_final)` | `0x53` spec | The vault is not a per-transaction write |
+| The sponsor vault must hold the water level `M × G × P` | `0x53` spec | Pick the lowest workable max gas price before locking |
+
+Sources and quotes: [EVIDENCE.md](EVIDENCE.md).
+
+## Day-one checks
+
+| Id | Check | Why it matters | Pass means |
+|---|---|---|---|
+| D1 | A `0x53` from an account with delegation code is accepted | The whole batch path depends on it | Included receipt, sponsor paid, sender balance unchanged |
+| D2 | `EXTCODECOPY` / `EXTCODEHASH` of the sender work inside the `willPay` frame | The path selection reads the sender's code | Same decision from `check` and from inclusion |
+| D3 | `willPay` gas for 1 to 4 inner calls | Decoding comes out of the transaction's gas | Published table; a 2-call recipe well under the cap |
+| D4 | A relayer-paid type-`0x04` activates a zero-balance account | Zero-PHRS onboarding | Seen in a third party's run; repeat with the Twofer executor |
+| D5 | A reverted batch leaves the allowance at 0 | The all-or-nothing claim | `allowance(user, router)` reads 0 after the receipt |
+| D6 | Vault funded at the chosen max gas price | Nothing is sponsored below the water level | `lockedBalanceOf(sponsor) >= W`, a test `0x53` included |
