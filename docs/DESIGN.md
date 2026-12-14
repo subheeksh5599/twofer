@@ -135,3 +135,30 @@ Every check returns a reason code on failure. The order is fixed so the code is 
 | 12 | `ArgumentRefused` | An argument breaks a recipe condition |
 | 13 | `InsufficientQuota` | Sender's quota cannot cover the reservation |
 
+## Storage and parallel execution
+
+Atlantic schedules transactions in parallel and detects conflicts by contract and storage slot. Any slot `willPay` writes joins the transaction's write set.
+
+| Slot | Written by `willPay`? | Shared between senders? |
+|---|---|---|
+| `quota[sender]` | Yes | No |
+| Recipe table, pinned codehashes, allowlist, cap, pause flag | No (owner transactions only) | Read only |
+
+`willPay` writes one slot, owned by the sender. Two different senders' Twofer transactions never write the same slot. The registry settles the sponsor's vault once per block, so the vault is not a per-transaction shared write either.
+
+## Threat model
+
+| Attacker | Goal | Answer |
+|---|---|---|
+| Any sender | Spend another sender's quota | `msg.sender == ctx.sender`; quota keyed by sender |
+| Any sender | Get an arbitrary batch paid | Recipe match per step, mode word, inner-call target rules |
+| Phishing app | Get the sponsor to pay for an approval to its own spender | Spender must equal the next recipe step's target |
+| Phishing app | Leave an allowance it can use later | Approve amount must equal the amount the next step spends |
+| Phishing app | Redirect swap output | Recipient argument must equal the sender |
+| Any third party | Drive a user's account through its executor | Executor requires `msg.sender == address(this)` |
+| User | Re-delegate to code that does something else under the same calldata | Codehash pinning: unknown code is declined |
+| Griefer | Drain the sponsor with reverting batches | Each sender only spends their own quota; the gas cap bounds each reservation |
+| Griefer | Serialise the sponsor | `willPay` writes only the sender's own slot |
+
+Out of scope: a malicious token or router that is itself on a recipe. Recipes are reviewed additions for that reason.
+
