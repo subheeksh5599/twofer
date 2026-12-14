@@ -1,13 +1,13 @@
 {
   "chainId": 688689,
   "explorer": "https://atlantic.pharosscan.xyz",
-  "deployedAt": "2026-12-14T11:50:03.030Z",
+  "deployedAt": "2026-12-14T12:12:54.708Z",
   "owner": "0xE325F3ed80bba520f986c6794AD4B64EdD8DA0F4",
   "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
   "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
   "executor": "0x47854a7dc22e407387Ca342f97B1734DdAD55c50",
   "executorCodehash": "0xfc1af191fe05bac3ede53dbc1e967e453e8dcdbab2bd1e517b1c24f61113ed11",
-  "sponsor": "0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F",
+  "sponsor": "0xa9ac01b437462b8Dff0B03C4cd70e2DD135Ff9E6",
   "tokenIn": "0x9A83852B58B692E27e7F9ceDc96deE27B50eBe5A",
   "tokenOut": "0x59aD7f40a03956b514D696424c5ECACe66FBf5e2",
   "router": "0x2A51Aa83432AA27c22881b7641C64522Fd726F10",
@@ -15,8 +15,11 @@
   "senderA": "0x4DA42f127200393d77a2BEa00818bb3d21D0517B",
   "senderB": "0x2236ebDc9f7c3FD4B2ee505A88CC8E84Eb3A361B",
   "quotaWei": "5000000000000000",
+  "defaultQuotaWei": "3000000000000000",
+  "faucet": "0x858279A8194846e43C49d10Fd4AC42e13138d855",
   "previousSponsors": [
-    "0x8B5f80A568f7c793d9985f402eBab6C5F904a430"
+    "0x8B5f80A568f7c793d9985f402eBab6C5F904a430",
+    "0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F"
   ],
   "maxGasPerTx": "500000",
   "txs": [
@@ -70,44 +73,62 @@
     },
     {
       "label": "deploy TwoferSponsor",
-      "hash": "0x589b0bbaeaefd4d38c7117ac488b7b55a79932f634fc6ca8705fffb6d2ef9e48",
-      "block": 34625072,
-      "gasUsed": 2082726
+      "hash": "0x97d278c27558dd7b0132f2f36cfd12503c33dcc1b0b67e8d91a14b19c83ee520",
+      "block": 34626170,
+      "gasUsed": 2183475
+    },
+    {
+      "label": "deploy TwoferTokenFaucet",
+      "hash": "0xf6961ed20338fe43bc8e2c4a5f9ddac3e91532bb8d8176598363507b024590a2",
+      "block": 34626176,
+      "gasUsed": 210608
+    },
+    {
+      "label": "fund faucet with TWIN",
+      "hash": "0xb70327aac9bf2ee49c7749e993baab39fc038ccb466eceb5417f76443c42f830",
+      "block": 34626183,
+      "gasUsed": 51396
     },
     {
       "label": "pin executor",
-      "hash": "0x6907605dd07312fdbea494eed81ab6493adff697e7a45a0d079deb397024b5ed",
-      "block": 34625079,
-      "gasUsed": 50801
+      "hash": "0x3489f18993bef3b76aa2b2f1fd9fe980d243deb87bc06af41dc5d8a09698dc41",
+      "block": 34626190,
+      "gasUsed": 50911
     },
     {
       "label": "set recipe approve-swap-v1",
-      "hash": "0xb8d2b86af43d7219404083e7c9632889c251cdb1166df24bf15dc00271d71d4f",
-      "block": 34625086,
-      "gasUsed": 328074
+      "hash": "0xf46b330f7b6b21b9c9efe15f690f7b07a3681d5a24c23ff08cfbc01f0fdf8748",
+      "block": 34626197,
+      "gasUsed": 328184
     },
     {
       "label": "set recipe approve-deposit-v1",
-      "hash": "0x785446aeae3fd0478cf7fd5eb09e7e60bfd7ceba8816949d8b1d76cee211daa3",
-      "block": 34625092,
-      "gasUsed": 286708
+      "hash": "0x9d087e4d5216a5b54aafff1aa4d457f2d603bab699dc5c9ed226fb366b2ec08b",
+      "block": 34626204,
+      "gasUsed": 286818
     },
     {
       "label": "set recipe approve-permit2-v1",
-      "hash": "0x442db2bfa46404d07e0347e07d1130b07ba66b85a0215e921f2df5150f355a61",
-      "block": 34625099,
-      "gasUsed": 192511
+      "hash": "0x32d2abf7c33ba158368b9593241043d70cd5043c9e95d32245a4061dbf6dcb04",
+      "block": 34626211,
+      "gasUsed": 192621
+    },
+    {
+      "label": "default quota",
+      "hash": "0x4e2f650436d619a48c6d5de388778a05782e516b6b09ebad4f40228429daa1ae",
+      "block": 34626219,
+      "gasUsed": 46841
     },
     {
       "label": "quota for A",
-      "hash": "0x5e62c60696c6a626fc4ab76278f00cf9d2c0311f83c43b7550401049e8461afa",
-      "block": 34625107,
+      "hash": "0x3eaff2a1c77747bf0c284fb33f8022050e28964ec2497d6fd51c51d5e3408d93",
+      "block": 34626226,
       "gasUsed": 47573
     },
     {
       "label": "quota for B",
-      "hash": "0x9a12fd950524b9613d269e054551b755d7178e299d82ffe093c9421b4af54ab6",
-      "block": 34625113,
+      "hash": "0x4c7ad268a37d90f62ed3258b73469052406717b1eea2d845c6f1e8badb965fb7",
+      "block": 34626233,
       "gasUsed": 47585
     }
   ]
