@@ -7,7 +7,10 @@
     "deploy": "node deploy.mjs",
     "activate": "node activate.mjs",
     "receipts": "node receipts.mjs",
-    "vault": "node vault.mjs"
+    "vault": "node vault.mjs",
+    "verify": "node verify.mjs",
+    "reproduce": "node reproduce.mjs",
+    "gas": "node gas.mjs"
   },
   "dependencies": {
     "viem": "^2.58.13"
