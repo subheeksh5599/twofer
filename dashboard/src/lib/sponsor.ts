@@ -10,6 +10,20 @@ export const SPONSOR_ABI = parseAbi([
   "function paused() view returns (bool)",
   "function maxGasPerTx() view returns (uint64)",
   "function quota(address) view returns (uint256)",
+  "function defaultQuota() view returns (uint256)",
+  "function spent(address) view returns (uint256)",
+  "function limitOf(address) view returns (uint256)",
+  "function setPaused(bool)",
+  "function setDefaultQuota(uint256)",
+  "function setQuota(address,uint256)",
+  "function setMaxGasPerTx(uint64)",
+  "function retireRecipe(bytes32)",
+  "function pinExecutor(address,bool)",
+  "function setVaultMaxGasPrice(uint256)",
+  "function fundVault() payable",
+  "function requestVaultExit()",
+  "function claimVaultExit()",
+  "function setOwner(address)",
   "function pinnedCodehash(address) view returns (bytes32)",
   "function recipeCount() view returns (uint256)",
   "function recipeIds(uint256) view returns (bytes32)",
@@ -19,6 +33,7 @@ export const SPONSOR_ABI = parseAbi([
   "event RecipeSet(bytes32 indexed id, bool batch, uint256 steps, bytes32 rulesHash)",
   "event RecipeRetired(bytes32 indexed id)",
   "event QuotaSet(address indexed sender, uint256 quota)",
+  "event DefaultQuotaSet(uint256 quota)",
   "event ExecutorPinned(address indexed executor, bytes32 codehash)",
   "event GasCapSet(uint64 maxGasPerTx)",
   "event PausedSet(bool paused)",
@@ -34,6 +49,7 @@ export const REGISTRY_ABI = parseAbi([
   "function maxGasPriceOf(address) view returns (uint256)",
   "function withdrawalOf(address) view returns (uint256 amount, uint256 readyBlock)",
   "function getWithdrawDelayBlocks() view returns (uint256)",
+  "function lockFor(address) payable",
 ])
 
 type Fn = (typeof SPONSOR_ABI)[number] & { type: "function" }
@@ -47,6 +63,7 @@ export type SponsorState = {
   owner: Address
   paused: boolean
   maxGasPerTx: bigint
+  defaultQuota: bigint
   executorPin: Hex
   quotas: { address: Address; label: string; wei: bigint }[]
   recipes: { id: Hex; name: string; exists: boolean; batch: boolean; rulesHash: Hex; steps: number }[]
@@ -76,6 +93,7 @@ export async function readSponsor(): Promise<SponsorState> {
     call(R, reg("maxGasPriceOf", [S])),
     call(R, reg("withdrawalOf", [S])),
     call(R, reg("getWithdrawDelayBlocks")),
+    call(S, enc("defaultQuota")),
   ])
   const dec = (functionName: Name, data: Hex) => decodeFunctionResult({ abi: SPONSOR_ABI, functionName, data } as never) as unknown
   const decR = (functionName: string, data: Hex) => decodeFunctionResult({ abi: REGISTRY_ABI, functionName, data } as never) as unknown
@@ -94,6 +112,7 @@ export async function readSponsor(): Promise<SponsorState> {
     owner: dec("owner", first[0]) as Address,
     paused: dec("paused", first[1]) as boolean,
     maxGasPerTx: dec("maxGasPerTx", first[2]) as bigint,
+    defaultQuota: dec("defaultQuota", first[11]) as bigint,
     executorPin: dec("pinnedCodehash", first[3]) as Hex,
     quotas: [
       { address: DEPLOYMENT.senderA, label: "Account A", wei: dec("quota", first[4]) as bigint },
