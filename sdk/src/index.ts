@@ -20,10 +20,10 @@ import {
   toRlp,
   type Address,
   type Hex,
-  type LocalAccount,
   type PublicClient,
   type WalletClient,
 } from "viem"
+import type { PrivateKeyAccount } from "viem/accounts"
 
 export const CHAIN_ID = 688689
 export const RPC_URL = "https://atlantic.dplabs-internal.com"
@@ -149,7 +149,7 @@ const fields = (tx: SponsoredTx): Hex[] | (Hex | Hex[])[] => [
 /** The hash the sender signs. Only the sender signs a contract-payer 0x53. */
 export const sponsoredDigest = (tx: SponsoredTx): Hex => keccak256(concat(["0x53", toRlp(fields(tx) as never)]))
 
-export async function signSponsored(account: LocalAccount, tx: SponsoredTx): Promise<{ raw: Hex; hash: Hex }> {
+export async function signSponsored(account: PrivateKeyAccount, tx: SponsoredTx): Promise<{ raw: Hex; hash: Hex }> {
   const sig = await account.sign({ hash: sponsoredDigest(tx) })
   const r = hexToBigInt(`0x${sig.slice(2, 66)}`)
   const s = hexToBigInt(`0x${sig.slice(66, 130)}`)
@@ -208,7 +208,7 @@ export function createTwofer(config: TwoferConfig) {
   }
 
   /** EIP-7702: the account signs an authorization to the executor; the relayer sends and pays for it. */
-  async function activate(p: { account: LocalAccount; relayer: WalletClient }): Promise<Hex | null> {
+  async function activate(p: { account: PrivateKeyAccount; relayer: WalletClient }): Promise<Hex | null> {
     if (await isActivated(p.account.address)) return null
     const nonce = await client.getTransactionCount({ address: p.account.address })
     const authorization = await p.account.signAuthorization({ contractAddress: executor, chainId: CHAIN_ID, nonce })
@@ -248,7 +248,7 @@ export function createTwofer(config: TwoferConfig) {
    * Preflight, then sign and send the batch as one 0x53 paid by TwoferSponsor.
    * Refuses to send anything the sponsor would decline. A decline costs the sender gas, so it never gets that far.
    */
-  async function send(p: { account: LocalAccount; calls: Call[]; recipe: RecipeId; gasLimit?: bigint; maxFeePerGas?: bigint; payer?: Address }): Promise<{ hash: Hex; preflight: Preflight }> {
+  async function send(p: { account: PrivateKeyAccount; calls: Call[]; recipe: RecipeId; gasLimit?: bigint; maxFeePerGas?: bigint; payer?: Address }): Promise<{ hash: Hex; preflight: Preflight }> {
     const block = await client.getBlock()
     const maxFeePerGas = p.maxFeePerGas ?? block.baseFeePerGas ?? 1_000_000_000n
     const gasLimit = p.gasLimit ?? 300_000n
