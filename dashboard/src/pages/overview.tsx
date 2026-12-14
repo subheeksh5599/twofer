@@ -111,11 +111,11 @@ export function OverviewPage() {
                   {total.toLocaleString("en-US")} transactions
                 </p>
                 <div className="mt-4 flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-muted" role="img" aria-label="Share of transaction types">
-                  {types.map(([t, c]) => (
+                  {types.map(([t, c], i) => (
                     <span
                       key={t}
-                      className={cn("h-full origin-left motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300", TYPE_FILL[t] ?? "bg-foreground/25")}
-                      style={{ width: `${(c / total) * 100}%` }}
+                      className={cn("h-full origin-left motion-safe:animate-[grow-x_400ms_var(--ease-out)_both]", TYPE_FILL[t] ?? "bg-foreground/25")}
+                      style={{ width: `${(c / total) * 100}%`, animationDelay: `${i * 40}ms` }}
                     />
                   ))}
                 </div>

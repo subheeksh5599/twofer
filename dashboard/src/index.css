@@ -165,6 +165,12 @@
   font-feature-settings: "liga" 0, "calt" 0;
 }
 
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
