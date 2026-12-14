@@ -1,0 +1,183 @@
+{
+  "network": "Pharos Atlantic (688689)",
+  "block": 34625152,
+  "readAt": "2026-12-14T11:50:28.273Z",
+  "sponsor": "0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F",
+  "executor": "0x47854a7dc22e407387Ca342f97B1734DdAD55c50",
+  "sender": "0x4DA42f127200393d77a2BEa00818bb3d21D0517B",
+  "preflight": [
+    {
+      "label": "Honest approve + swap",
+      "reason": "Approved",
+      "code": 0,
+      "reserveWei": "300000000000000",
+      "step": null,
+      "arg": null,
+      "willPay": true,
+      "agree": true
+    },
+    {
+      "label": "Approve 15, swap 10",
+      "reason": "ArgumentRefused",
+      "code": 12,
+      "reserveWei": "300000000000000",
+      "step": 0,
+      "arg": 1,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Approve to another spender",
+      "reason": "ArgumentRefused",
+      "code": 12,
+      "reserveWei": "300000000000000",
+      "step": 0,
+      "arg": 0,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Swap output to the attacker",
+      "reason": "ArgumentRefused",
+      "code": 12,
+      "reserveWei": "300000000000000",
+      "step": 1,
+      "arg": 3,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Third call: unlimited approve to attacker",
+      "reason": "NotInRecipe",
+      "code": 11,
+      "reserveWei": "300000000000000",
+      "step": 2,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Swap path starts with another token",
+      "reason": "ArgumentRefused",
+      "code": 12,
+      "reserveWei": "300000000000000",
+      "step": 1,
+      "arg": 2,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Value on the approve call",
+      "reason": "InnerValue",
+      "code": 9,
+      "reserveWei": "300000000000000",
+      "step": 0,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Batch with opData mode",
+      "reason": "BadMode",
+      "code": 8,
+      "reserveWei": "300000000000000",
+      "step": null,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Calls the router, not the account",
+      "reason": "BadMode",
+      "code": 8,
+      "reserveWei": "300000000000000",
+      "step": null,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Inner call to the registry",
+      "reason": "ForbiddenTarget",
+      "code": 10,
+      "reserveWei": "300000000000000",
+      "step": 1,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Gas limit above the cap",
+      "reason": "GasAboveCap",
+      "code": 5,
+      "reserveWei": "900000000000000",
+      "step": null,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Wrong chain id",
+      "reason": "WrongChain",
+      "code": 2,
+      "reserveWei": "300000000000000",
+      "step": null,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    },
+    {
+      "label": "Unknown recipe",
+      "reason": "NotInRecipe",
+      "code": 11,
+      "reserveWei": "300000000000000",
+      "step": null,
+      "arg": null,
+      "willPay": false,
+      "agree": true
+    }
+  ],
+  "attackerCall": {
+    "caller": "0x0b9c21d3e74f16caA593935422aCC1622BF1d119",
+    "reason": "SenderMismatch",
+    "code": 1,
+    "reserveWei": "300000000000000",
+    "step": null,
+    "arg": null,
+    "willPay": false
+  },
+  "selfPaid": {
+    "tx": "0x898fe9991595310d24c25b88b3db03c07dd68d2e8fe579c5ebd3bfa94bdb56ae",
+    "status": "success",
+    "block": 34625165,
+    "gasUsed": 73983,
+    "logs": 4,
+    "twinSpent": "10000000000000000000",
+    "twoutReceived": "10000000000000000000",
+    "allowanceAfter": "0",
+    "explorer": "https://atlantic.pharosscan.xyz/tx/0x898fe9991595310d24c25b88b3db03c07dd68d2e8fe579c5ebd3bfa94bdb56ae"
+  },
+  "sponsored": {
+    "payer": "0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F",
+    "sponsorLockedWei": "1900000000000000000",
+    "signedHash": "0xf3ab9ebd21f6c36714b9c19d11d2e28c10246b037bbba518290c68f635c50076",
+    "accepted": false,
+    "error": "errcode: 164, errmsg: TX_SPONSOR_BELOW_WATER_LEVEL"
+  },
+  "publicPayerBatch": {
+    "what": "approve + swap as ONE type-0x53 transaction from an EIP-7702 account delegated to TwoferExecutor, gas paid by a public Atlantic sponsor",
+    "payer": "0x0873E89858D3B08da1B7Bd63a8846a12FfdB1356",
+    "payerName": "faucet",
+    "sender": "0x2236ebDc9f7c3FD4B2ee505A88CC8E84Eb3A361B",
+    "tx": "0x8eba5fc30841b24224ac2e2b9f888080fb1f7eee72bc27ef5f677a7003818486",
+    "type": "0x53",
+    "status": "success",
+    "block": 34625189,
+    "gasUsed": 127591,
+    "senderPhrsChange": "0",
+    "twinSpent": "7",
+    "twoutReceived": "7",
+    "allowanceAfter": "0",
+    "explorer": "https://atlantic.pharosscan.xyz/tx/0x8eba5fc30841b24224ac2e2b9f888080fb1f7eee72bc27ef5f677a7003818486"
+  }
+}
