@@ -14,6 +14,8 @@ export const DEPLOYMENT = {
   tokenOut: a(record.tokenOut),
   router: a(record.router),
   vault: a(record.vault),
+  faucet: a(record.faucet),
+  defaultQuotaWei: BigInt(record.defaultQuotaWei),
   senderA: a(record.senderA),
   senderB: a(record.senderB),
   maxGasPerTx: BigInt(record.maxGasPerTx),
