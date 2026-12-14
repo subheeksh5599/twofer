@@ -1,0 +1,114 @@
+{
+  "chainId": 688689,
+  "explorer": "https://atlantic.pharosscan.xyz",
+  "deployedAt": "2026-12-14T11:50:03.030Z",
+  "owner": "0xE325F3ed80bba520f986c6794AD4B64EdD8DA0F4",
+  "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+  "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+  "executor": "0x47854a7dc22e407387Ca342f97B1734DdAD55c50",
+  "executorCodehash": "0xfc1af191fe05bac3ede53dbc1e967e453e8dcdbab2bd1e517b1c24f61113ed11",
+  "sponsor": "0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F",
+  "tokenIn": "0x9A83852B58B692E27e7F9ceDc96deE27B50eBe5A",
+  "tokenOut": "0x59aD7f40a03956b514D696424c5ECACe66FBf5e2",
+  "router": "0x2A51Aa83432AA27c22881b7641C64522Fd726F10",
+  "vault": "0x57538413c822aEd4bb9c6a0f0EEdEA28d28C0e7c",
+  "senderA": "0x4DA42f127200393d77a2BEa00818bb3d21D0517B",
+  "senderB": "0x2236ebDc9f7c3FD4B2ee505A88CC8E84Eb3A361B",
+  "quotaWei": "5000000000000000",
+  "previousSponsors": [
+    "0x8B5f80A568f7c793d9985f402eBab6C5F904a430"
+  ],
+  "maxGasPerTx": "500000",
+  "txs": [
+    {
+      "label": "deploy TwoferExecutor",
+      "hash": "0x726d71ff3cb3f3b600a780b10d1f8c4187d5f4d667ac6c023b57097210501120",
+      "block": 34624863,
+      "gasUsed": 236020
+    },
+    {
+      "label": "deploy TWIN",
+      "hash": "0x63cb0d244904314b976ded11079ff3c33a6bd2cd82ed142a19f9b63c7dc18116",
+      "block": 34624877,
+      "gasUsed": 467817
+    },
+    {
+      "label": "deploy TWOUT",
+      "hash": "0x7b06e312f2e242e593798deb9463d5114b84dfebdd45ba32f33680d759eadab7",
+      "block": 34624883,
+      "gasUsed": 467841
+    },
+    {
+      "label": "deploy TwoferTestSwap",
+      "hash": "0xb608f8626438a311ba76e8b93c4d2adbc84842f54b3d73f16a2b8e95e7e88209",
+      "block": 34624890,
+      "gasUsed": 225768
+    },
+    {
+      "label": "deploy TwoferTestVault",
+      "hash": "0x8f50349f5e2341d85ab6b63346dbee67f843876354a058c12c2d7bfada00ffd2",
+      "block": 34624897,
+      "gasUsed": 186970
+    },
+    {
+      "label": "fund router with TWOUT",
+      "hash": "0x304f96b2341881f6c16f923c7e64b9780a6dcd18f0c3a2835a12dd696ebad4e9",
+      "block": 34624903,
+      "gasUsed": 51408
+    },
+    {
+      "label": "send A 1,000 TWIN",
+      "hash": "0xa8a4186e7d6b63472bc49e7a687be2768f7e2c7fe944c7a9f7c412708aefcb5d",
+      "block": 34624910,
+      "gasUsed": 51384
+    },
+    {
+      "label": "send B 1,000 TWIN",
+      "hash": "0x0b64329d5390b47dbf0c5484ef3bb889f89ec0c3830f5fae0ae95305058bd2ae",
+      "block": 34624916,
+      "gasUsed": 51396
+    },
+    {
+      "label": "deploy TwoferSponsor",
+      "hash": "0x589b0bbaeaefd4d38c7117ac488b7b55a79932f634fc6ca8705fffb6d2ef9e48",
+      "block": 34625072,
+      "gasUsed": 2082726
+    },
+    {
+      "label": "pin executor",
+      "hash": "0x6907605dd07312fdbea494eed81ab6493adff697e7a45a0d079deb397024b5ed",
+      "block": 34625079,
+      "gasUsed": 50801
+    },
+    {
+      "label": "set recipe approve-swap-v1",
+      "hash": "0xb8d2b86af43d7219404083e7c9632889c251cdb1166df24bf15dc00271d71d4f",
+      "block": 34625086,
+      "gasUsed": 328074
+    },
+    {
+      "label": "set recipe approve-deposit-v1",
+      "hash": "0x785446aeae3fd0478cf7fd5eb09e7e60bfd7ceba8816949d8b1d76cee211daa3",
+      "block": 34625092,
+      "gasUsed": 286708
+    },
+    {
+      "label": "set recipe approve-permit2-v1",
+      "hash": "0x442db2bfa46404d07e0347e07d1130b07ba66b85a0215e921f2df5150f355a61",
+      "block": 34625099,
+      "gasUsed": 192511
+    },
+    {
+      "label": "quota for A",
+      "hash": "0x5e62c60696c6a626fc4ab76278f00cf9d2c0311f83c43b7550401049e8461afa",
+      "block": 34625107,
+      "gasUsed": 47573
+    },
+    {
+      "label": "quota for B",
+      "hash": "0x9a12fd950524b9613d269e054551b755d7178e299d82ffe093c9421b4af54ab6",
+      "block": 34625113,
+      "gasUsed": 47585
+    }
+  ]
+}
