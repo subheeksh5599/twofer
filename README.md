@@ -16,7 +16,7 @@
 
 </div>
 
-> **Status: design stage.** No Twofer contract is deployed and no Twofer code exists yet. Everything below is the specification and the build plan. The platform facts it rests on are checked against the Pharos spec and the Atlantic chain, and each one links to its source in [docs/EVIDENCE.md](docs/EVIDENCE.md).
+> **Status: design stage.** No Twofer contract is deployed yet. The only code is a browser console that runs the decision rule and re-checks the evidence. Everything below is the specification and the build plan. The platform facts it rests on are checked against the Pharos spec and the Atlantic chain, and each one links to its source in [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 On Pharos, a sponsored transaction (type `0x53`) carries **exactly one call**. So the most common thing a user does in DeFi, approve a token and then swap, deposit or pay with it, costs two sponsored transactions. That means two quota reservations, and an approval left open whenever the second step is declined or fails. Twofer closes that gap. It is a `willPay` sponsor policy for EIP-7702 accounts: it reads the sender's delegated code, decodes the batch the account is about to run, and pays only for batches that match a published recipe, checked argument by argument. The user never holds PHRS, not even to activate.
 
@@ -36,6 +36,7 @@ ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 | A `0x53` sent from a delegated account | Day-one check | The spec allows it: "The sender account MUST have empty code or delegation code" ([evidence](docs/EVIDENCE.md#what-the-0x53-spec-says)) |
 | Standard contracts on Atlantic (Permit2, Multicall3, CREATE2 deployer) | **Live on the chain** | `eth_getCode` reads ([evidence](docs/EVIDENCE.md#standard-contracts-already-on-atlantic)) |
 | Boundary verification receipts | Not run | Plan in [docs/VERIFICATION.md](docs/VERIFICATION.md) |
+| Console ([`dashboard/`](dashboard/README.md)) | **Runs locally** | The `willPay` decision rule over real calldata, and every evidence claim re-read from Atlantic in the browser |
 
 ## The 20-second pitch
 
