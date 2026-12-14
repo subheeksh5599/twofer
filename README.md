@@ -90,3 +90,46 @@ The obvious workaround makes it worse. EIP-7702 lets an account run code and cal
 4. **An SDK**: `twofer.activate()` gets the user's 7702 authorization signed and relayed in one type-`0x04` transaction, `twofer.send(calls)` builds and signs the `0x53`, and a preflight names the exact inner call and argument that would be refused.
 5. **A verification harness**, `make verify`: activates the reviewer's fresh accounts, runs every boundary case on Atlantic and prints the fee-attribution and allowance tables. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph U[User device]
+    direction LR
+    W[Wallet key<br/>signs authorization and 0x53]
+    S[Twofer SDK<br/>builds batch, preflight]
+  end
+  subgraph R[App relayer]
+    direction LR
+    RL[Activation relayer<br/>pays one type-0x04 tx]
+  end
+  subgraph P[Pharos Atlantic]
+    direction LR
+    SP[TwoferSponsor<br/>willPay: codehash, mode, recipe]
+    EX[TwoferExecutor<br/>ERC-7821, self-call only]
+    T[Token and app contracts<br/>approve, swap, deposit]
+    REG[SponsorRegistry<br/>vault, block settlement]
+  end
+  S -->|signed 7702 authorization| RL
+  RL -->|type 0x04: activate + delegate| EX
+  S -->|0x53 tx: to = own account| SP
+  SP -->|approved| EX
+  EX -->|inner calls, msg.sender = user| T
+  SP -.->|fee recorded| REG
+```
+
+Two things cross the boundary from the user: a 7702 authorization, once, and signed `0x53` transactions after that. The relayer only ever carries the authorization. It can set the delegation the user signed and nothing else.
+
+## One transaction, step by step
+
+1. The SDK encodes `[approve(router, 100), router.swap(100, minOut, path, user)]` as ERC-7821 `executionData`, and wraps it in `execute(mode = 0x01…, executionData)` addressed to the user's own account.
+2. It names the recipe in `payerData` and signs a `0x53` with `payer = TwoferSponsor`.
+3. The node calls `TwoferSponsor.willPay(ctx)` as the sender. The sponsor:
+   - checks `msg.sender == ctx.sender`, value 0, gas limit under the cap;
+   - reads the sender's code, requires `0xef0100 ‖ executor` with the pinned codehash;
+   - requires the call to target the sender itself, with the `execute` selector and single-batch mode;
+   - decodes the inner calls and matches them to the recipe, argument by argument;
+   - reserves `gasLimit × maxFeePerGas` from the sender's own quota slot and returns `true`.
+4. The body runs. The executor checks `msg.sender == address(this)` and makes both calls with the user as `msg.sender`. If either reverts, both revert.
+5. The registry settles the real fee, `gasUsed × effectiveGasPrice`, from the sponsor's vault at the end of the block.
+
