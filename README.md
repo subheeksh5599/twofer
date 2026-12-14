@@ -16,7 +16,7 @@
 
 </div>
 
-> **Status: design stage.** No Twofer contract is deployed yet. The only code is a browser console that runs the decision rule and re-checks the evidence. Everything below is the specification and the build plan. The platform facts it rests on are checked against the Pharos spec and the Atlantic chain, and each one links to its source in [docs/EVIDENCE.md](docs/EVIDENCE.md).
+> **Status: deployed on Pharos Atlantic.** `TwoferSponsor` and `TwoferExecutor` are live, and one approve + swap has gone through as a single `0x53` from a delegated account that paid no gas. Twofer's own sponsor vault is not funded above the registry water level yet, so that transaction was paid by the public faucet sponsor. Everything below is the specification and the build plan. The platform facts it rests on are checked against the Pharos spec and the Atlantic chain, and each one links to its source in [docs/EVIDENCE.md](docs/EVIDENCE.md).
 
 On Pharos, a sponsored transaction (type `0x53`) carries **exactly one call**. So the most common thing a user does in DeFi, approve a token and then swap, deposit or pay with it, costs two sponsored transactions. That means two quota reservations, and an approval left open whenever the second step is declined or fails. Twofer closes that gap. It is a `willPay` sponsor policy for EIP-7702 accounts: it reads the sender's delegated code, decodes the batch the account is about to run, and pays only for batches that match a published recipe, checked argument by argument. The user never holds PHRS, not even to activate.
 
@@ -28,15 +28,17 @@ ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 
 | Surface | Status | The evidence |
 |---|---|---|
-| Twofer sponsor contract (`TwoferSponsor`) | Not built | Specified in [docs/DESIGN.md](docs/DESIGN.md#the-sponsor-twofersponsor) |
-| Batch executor (`TwoferExecutor`, ERC-7821) | Not built | Specified in [docs/DESIGN.md](docs/DESIGN.md#the-executor-twoferexecutor) |
-| SDK (`twofer.activate`, `twofer.send`) | Not built | Specified in [docs/DESIGN.md](docs/DESIGN.md#the-sdk) |
+| Twofer sponsor contract (`TwoferSponsor`) | **Deployed** | `0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F`; 13 preflight cases answered on chain ([receipts](docs/receipts/atlantic.json), [contracts](contracts/README.md)) |
+| Batch executor (`TwoferExecutor`, ERC-7821) | **Deployed** | `0x47854a7dc22e407387Ca342f97B1734DdAD55c50`; two accounts delegated to it by relayed type-`0x04` transactions |
+| Approve + swap as one `0x53`, zero PHRS | **Sent** | Block 34625189, paid by the public faucet sponsor; sender balance unchanged, allowance 0 afterwards ([receipts](docs/receipts/atlantic.json)) |
+| Sponsor vault above the water level | **Not funded** | 1.9 PHRS locked at a 1 gwei cap; the node answers `TX_SPONSOR_BELOW_WATER_LEVEL` (about 20 PHRS needed) |
+| SDK (`twofer.activate`, `twofer.send`) | Scripts only | Node scripts in [`ops/`](ops) do activate, preflight and send; no packaged SDK yet |
 | EIP-7702 on Atlantic | **Live on the chain** | Type-`0x04` tx included at block 31872311, account code reads `0xef0100…` ([evidence](docs/EVIDENCE.md#eip-7702-is-live-on-atlantic)) |
 | Activating a never-funded account with no PHRS | **Seen on the chain** | One relayer-paid type-`0x04` tx moved a zero-balance account from nonce 0 to 1, balance 0 before and after ([evidence](docs/EVIDENCE.md#a-never-funded-account-activated-with-zero-phrs)) |
 | A `0x53` sent from a delegated account | Day-one check | The spec allows it: "The sender account MUST have empty code or delegation code" ([evidence](docs/EVIDENCE.md#what-the-0x53-spec-says)) |
 | Standard contracts on Atlantic (Permit2, Multicall3, CREATE2 deployer) | **Live on the chain** | `eth_getCode` reads ([evidence](docs/EVIDENCE.md#standard-contracts-already-on-atlantic)) |
-| Boundary verification receipts | Not run | Plan in [docs/VERIFICATION.md](docs/VERIFICATION.md) |
-| Console ([`dashboard/`](dashboard/README.md)) | **Runs locally** | The `willPay` decision rule over real calldata, and every evidence claim re-read from Atlantic in the browser |
+| Boundary verification receipts | **Run** | Every reason code from `check()` and `willPay` as `eth_call`s from the real sender ([receipts](docs/receipts/atlantic.json)) |
+| Console ([`dashboard/`](dashboard/README.md)) | **Runs locally** | Asks the deployed sponsor about any batch, shows its vault, recipes, quotas and events, and re-reads 28 claims from Atlantic |
 
 ## The 20-second pitch
 
@@ -138,14 +140,14 @@ Two things cross the boundary from the user: a 7702 authorization, once, and sig
 
 | Guarantee | Where | Test |
 |---|---|---|
-| Only the real sender's quota is spent | `TwoferSponsor.willPay`: `msg.sender == ctx.sender`, one slot per sender | planned |
-| Only known executor code runs | `willPay`: delegation prefix and pinned codehash | planned |
-| No batch-of-batches, no opData, no delegatecall | `willPay`: exact mode word | planned |
-| Every inner call is in the recipe | `willPay`: recipe step match | planned |
-| No allowance left behind | `willPay`: `approve.amount == next.amountIn` and `approve.spender == next.target` | planned |
-| Output goes to the sender | `willPay`: recipient argument equals `ctx.sender` | planned |
-| Nobody else can drive the account | `TwoferExecutor.execute`: `msg.sender == address(this)` | planned |
-| Parallel execution kept | `willPay` writes only the sender's quota slot | planned |
+| Only the real sender's quota is spent | `TwoferSponsor.willPay`: `msg.sender == ctx.sender`, one slot per sender | `test_1_SenderMismatch_CCannotSpendAsQuota` |
+| Only known executor code runs | `willPay`: delegation prefix and pinned codehash | `test_7_UnknownExecutor_*` |
+| No batch-of-batches, no opData, no delegatecall | `willPay`: exact mode word | `test_8_BadMode_*` |
+| Every inner call is in the recipe | `willPay`: recipe step match | `test_11_NotInRecipe_*` |
+| No allowance left behind | `willPay`: `approve.amount == next.amountIn` and `approve.spender == next.target` | `test_12_ArgumentRefused_OverApprove`, `test_EndToEnd_ApprovedBatchRevertsAndLeavesNoAllowance` |
+| Output goes to the sender | `willPay`: recipient argument equals `ctx.sender` | `test_12_ArgumentRefused_RedirectedOutput` |
+| Nobody else can drive the account | `TwoferExecutor.execute`: `msg.sender == address(this)` | `test_StrangerCannotDriveTheAccount` |
+| Parallel execution kept | `willPay` writes only the sender's quota slot | `test_WillPayWritesOnlyTheSendersQuotaSlot` |
 
 ## Who controls what
 
