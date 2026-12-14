@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.30;
 
-import {ISponsor} from "./ISponsor.sol";
+import {ISponsor, ISponsorRegistry} from "./ISponsor.sol";
 
 /// @title TwoferSponsor
 /// @notice A willPay policy that pays for approve + action as ONE sponsored transaction.
@@ -187,6 +187,46 @@ contract TwoferSponsor is ISponsor {
     function setOwner(address o) external onlyOwner {
         owner = o;
         emit OwnerChanged(o);
+    }
+
+    // ------------------------------------------------------------------ vault (the registry keys on msg.sender, so the sponsor calls it)
+
+    event VaultFunded(uint256 amount, uint256 lockedAfter);
+    event VaultMaxGasPriceSet(uint256 maxGasPrice);
+    event VaultExitRequested(uint256 amount);
+    event VaultExitClaimed(uint256 amount);
+
+    /// @notice Set the registry's gas-price cap for this payer. Do it before locking: it moves the water level.
+    function setVaultMaxGasPrice(uint256 maxGasPrice) external onlyOwner {
+        ISponsorRegistry(registry).setMaxGasPrice(maxGasPrice);
+        emit VaultMaxGasPriceSet(maxGasPrice);
+    }
+
+    /// @notice Lock msg.value in the registry for this payer.
+    function fundVault() external payable onlyOwner {
+        ISponsorRegistry(registry).lock{value: msg.value}();
+        emit VaultFunded(msg.value, ISponsorRegistry(registry).lockedBalanceOf(address(this)));
+    }
+
+    /// @notice Full exit (the registry allows nothing else). Sponsorship stops at once.
+    function requestVaultExit() external onlyOwner {
+        uint256 locked = ISponsorRegistry(registry).lockedBalanceOf(address(this));
+        ISponsorRegistry(registry).withdraw(locked);
+        emit VaultExitRequested(locked);
+    }
+
+    /// @notice After the registry's delay, pull the exit and pass it to the owner.
+    function claimVaultExit() external onlyOwner {
+        ISponsorRegistry(registry).claim();
+        uint256 bal = address(this).balance;
+        (bool ok,) = owner.call{value: bal}("");
+        require(ok, "send failed");
+        emit VaultExitClaimed(bal);
+    }
+
+    receive() external payable {
+        // only the registry pays this contract (exit claims)
+        require(msg.sender == registry, "registry only");
     }
 
     // ------------------------------------------------------------------ reads
