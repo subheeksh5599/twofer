@@ -5,9 +5,9 @@ import { ABI, MODES, RECIPES, SIGNATURES, selectorOf, type Condition, type Recip
 
 /**
  * The TwoferSponsor decision rule from docs/DESIGN.md, steps 1 to 10 in their fixed
- * order, run over real ABI-encoded calldata. The sponsor contract is not deployed,
- * so the steps that read its storage (pause flag, quota) are reported as not run
- * instead of being guessed.
+ * order, run over real ABI-encoded calldata. The steps that read TwoferSponsor's
+ * storage (pause flag, quota) run when the caller passes those reads in, and are
+ * reported as not run otherwise, never guessed.
  */
 
 export type Call = { to: `0x${string}`; value: bigint; data: Hex }
@@ -33,6 +33,10 @@ export type Environment = {
   names: Record<string, `0x${string}`>
   /** Addresses an inner call may never target besides the sender. Empty while undeployed. */
   forbidden: { label: string; address: `0x${string}` }[]
+  /** TwoferSponsor.paused(), read from the chain. */
+  paused?: boolean
+  /** TwoferSponsor.quota(sender), read from the chain. */
+  quota?: bigint
 }
 
 export type StepStatus = "pass" | "fail" | "skipped"
@@ -81,6 +85,21 @@ export function runRule(ctx: Context, env: Environment): Verdict {
   })
   const pass = (step: number, title: string, detail: string) => steps.push({ step, title, status: "pass", detail })
   const fail = (step: number, title: string, detail: string) => steps.push({ step, title, status: "fail", detail })
+  const fmt = (wei: bigint) => `${Number(wei) / 1e18} PHRS`
+  /** Step 9. True when it passes or could not run. */
+  const quotaStep = () => {
+    const title = "Quota covers the reservation"
+    if (env.quota === undefined) {
+      skip(9, title, "The sender’s quota was not read")
+      return true
+    }
+    if (env.quota < reserveWei) {
+      fail(9, title, `Quota ${fmt(env.quota)} is below the reservation ${fmt(reserveWei)}`)
+      return false
+    }
+    pass(9, title, `Quota ${fmt(env.quota)} covers ${fmt(reserveWei)}`)
+    return true
+  }
   const skip = (step: number, title: string, detail: string) => steps.push({ step, title, status: "skipped", detail })
 
   // 1
@@ -98,7 +117,11 @@ export function runRule(ctx: Context, env: Environment): Verdict {
   pass(2, "Chain id is 688689", "Read from the node")
 
   // 3
-  skip(3, "Sponsor not paused", "The pause flag lives in TwoferSponsor, which is not deployed")
+  if (env.paused === undefined) skip(3, "Sponsor not paused", "The pause flag was not read")
+  else if (env.paused) {
+    fail(3, "Sponsor not paused", "TwoferSponsor.paused() is true")
+    return done("Paused", 3)
+  } else pass(3, "Sponsor not paused", "TwoferSponsor.paused() is false")
 
   // 4
   if (ctx.calls.length !== 1 || ctx.calls[0].value !== 0n) {
@@ -138,7 +161,7 @@ export function runRule(ctx: Context, env: Environment): Verdict {
     pass(6, "Plain account: call on the allowlist", "approve(token, Permit2), recipe approve-permit2-v1")
     skip(7, "Self-call in single-batch mode", "Plain path: no batch")
     skip(8, "Batch matches the recipe", "Plain path: no batch")
-    skip(9, "Quota covers the reservation", "Quota lives in TwoferSponsor, which is not deployed")
+    if (!quotaStep()) return done("InsufficientQuota", 9)
     return done(null, null)
   }
   const pin = env.pinned.find((p) => eq(p.address, code.delegate))
@@ -227,7 +250,7 @@ export function runRule(ctx: Context, env: Environment): Verdict {
   pass(8, title8, `${innerCalls.length} inner calls, every condition holds`)
 
   // 9
-  skip(9, "Quota covers the reservation", "Quota lives in TwoferSponsor, which is not deployed")
+  if (!quotaStep()) return done("InsufficientQuota", 9)
   return done(null, null)
 }
 
