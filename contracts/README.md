@@ -2,9 +2,10 @@
 
 | Contract | What it does | Atlantic address |
 |---|---|---|
-| `TwoferSponsor` | The `willPay` policy. Plain accounts get one recipe (`approve` to Permit2). Accounts delegated to a pinned executor get batch recipes, checked call by call and argument by argument. `check()` runs the same rule without writing. | `0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F` |
+| `TwoferSponsor` | The `willPay` policy. Plain accounts get one recipe (`approve` to Permit2). Accounts delegated to a pinned executor get batch recipes, checked call by call and argument by argument. `check()` runs the same rule without writing. | `0xa9ac01b437462b8Dff0B03C4cd70e2DD135Ff9E6` |
 | `TwoferExecutor` | A storage-free ERC-7821 executor that an EIP-7702 account delegates to. Only the account itself can call `execute`. | `0x47854a7dc22e407387Ca342f97B1734DdAD55c50` |
 | `TwoferTestToken` ×2, `TwoferTestSwap`, `TwoferTestVault` | A fixed-supply token pair, a 1:1 swap and a deposit vault, used to exercise the recipes on testnet | see [`deployments/atlantic.json`](deployments/atlantic.json) |
+| `TwoferTokenFaucet` | 100 test tokens per address per hour, so anyone can try a recipe | `0x858279A8194846e43C49d10Fd4AC42e13138d855` |
 
 Every transaction from the deployment is listed in `deployments/atlantic.json`. The console's Evidence page re-reads all of them from the chain.
 
@@ -18,16 +19,16 @@ Every transaction from the deployment is listed in `deployments/atlantic.json`. 
 6. The sender's code picks the path. No code means the plain path: the call must match a single-step recipe (`NotAllowed`). A delegation designator means the batch path: the delegate's live codehash must equal its pin (`UnknownExecutor`). Any other code is refused.
 7. The call is `execute(bytes32,bytes)` to the sender's own address, in single-batch mode (`BadMode`).
 8. Structure first, then arguments. Every inner call has no value (`InnerValue`), never targets the account, the sponsor or the registry (`ForbiddenTarget`), and matches the recipe step at its index (`NotInRecipe`). Then every argument condition holds (`ArgumentRefused`).
-9. The sender's quota covers `gasLimit × maxFeePerGas` (`InsufficientQuota`).
+9. The sender's remaining quota covers `gasLimit × maxFeePerGas` (`InsufficientQuota`). Every sender gets `defaultQuota` unless the owner set a limit for them.
 
-A refusal returns `false` and writes nothing. An approval writes exactly one slot, `quota[sender]`, and emits `Approved`.
+A refusal returns `false` and writes nothing. An approval writes exactly one slot, `spent[sender]`, and emits `Approved`.
 
 Recipe conditions are packed words: an argument can equal the sender or a constant, be at most a value, equal a later step's target or argument, or be an `address[]` that starts with a given token.
 
 ## Test
 
 ```bash
-forge test        # 39 tests
+forge test        # 42 tests
 ```
 
 `TwoferSponsor.t.sol` has one refusal per reason code. It also checks that `check()` and `willPay` agree, that `willPay` writes only the sender's quota slot, that a body revert after approval still leaves no allowance, and it fuzzes over-approval. `Vault.t.sol` covers the owner-only registry controls against a stand-in registry.

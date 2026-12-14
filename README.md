@@ -28,17 +28,17 @@ ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 
 | Surface | Status | The evidence |
 |---|---|---|
-| Twofer sponsor contract (`TwoferSponsor`) | **Deployed** | `0x4c393F0ebfc11c548fAA5527653c7f234c9CF56F`; 13 preflight cases answered on chain ([receipts](docs/receipts/atlantic.json), [contracts](contracts/README.md)) |
+| Twofer sponsor contract (`TwoferSponsor`) | **Deployed** | `0xa9ac01b437462b8Dff0B03C4cd70e2DD135Ff9E6`; 13 preflight cases answered on chain ([receipts](docs/receipts/atlantic.json), [contracts](contracts/README.md)) |
 | Batch executor (`TwoferExecutor`, ERC-7821) | **Deployed** | `0x47854a7dc22e407387Ca342f97B1734DdAD55c50`; two accounts delegated to it by relayed type-`0x04` transactions |
 | Approve + swap as one `0x53`, zero PHRS | **Sent** | Block 34625189, paid by the public faucet sponsor; sender balance unchanged, allowance 0 afterwards ([receipts](docs/receipts/atlantic.json)) |
 | Sponsor vault above the water level | **Not funded** | 1.9 PHRS locked at a 1 gwei cap; the node answers `TX_SPONSOR_BELOW_WATER_LEVEL` (about 20 PHRS needed) |
-| SDK (`twofer.activate`, `twofer.send`) | Scripts only | Node scripts in [`ops/`](ops) do activate, preflight and send; no packaged SDK yet |
+| SDK (`twofer.activate`, `twofer.send`) | **Built** | [`sdk/`](sdk/README.md): activate, recipe builders, preflight against the deployed sponsor, `0x53` send |
 | EIP-7702 on Atlantic | **Live on the chain** | Type-`0x04` tx included at block 31872311, account code reads `0xef0100…` ([evidence](docs/EVIDENCE.md#eip-7702-is-live-on-atlantic)) |
 | Activating a never-funded account with no PHRS | **Seen on the chain** | One relayer-paid type-`0x04` tx moved a zero-balance account from nonce 0 to 1, balance 0 before and after ([evidence](docs/EVIDENCE.md#a-never-funded-account-activated-with-zero-phrs)) |
 | A `0x53` sent from a delegated account | Day-one check | The spec allows it: "The sender account MUST have empty code or delegation code" ([evidence](docs/EVIDENCE.md#what-the-0x53-spec-says)) |
 | Standard contracts on Atlantic (Permit2, Multicall3, CREATE2 deployer) | **Live on the chain** | `eth_getCode` reads ([evidence](docs/EVIDENCE.md#standard-contracts-already-on-atlantic)) |
 | Boundary verification receipts | **Run** | Every reason code from `check()` and `willPay` as `eth_call`s from the real sender ([receipts](docs/receipts/atlantic.json)) |
-| Console ([`dashboard/`](dashboard/README.md)) | **Runs locally** | Asks the deployed sponsor about any batch, shows its vault, recipes, quotas and events, and re-reads 28 claims from Atlantic |
+| Console ([`dashboard/`](dashboard/README.md)) | **Live** at [twofer-five.vercel.app/dashboard](https://twofer-five.vercel.app/dashboard/) | Connect a wallet, create and activate a Twofer account, and send approve + swap as one `0x53`; manage and fund the sponsor; inspect any transaction ([e2e run](dashboard/e2e/last-run.json)) |
 
 ## The 20-second pitch
 
