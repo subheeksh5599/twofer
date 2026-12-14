@@ -1,0 +1,270 @@
+{
+  "network": "Pharos Atlantic (688689)",
+  "mode": "dry",
+  "startedAt": "2026-12-14T13:49:29.394Z",
+  "sponsor": "0xa9ac01b437462b8Dff0B03C4cd70e2DD135Ff9E6",
+  "executor": "0x47854a7dc22e407387Ca342f97B1734DdAD55c50",
+  "registry": "0x6971878D08a820dCd2ac83a879752788aDE4F6C5",
+  "feeCapWei": "1000000000",
+  "initial": {
+    "block": 34631295,
+    "vault": {
+      "lockedWei": "1902000000000000000",
+      "capWei": "1000000000"
+    },
+    "accounts": [
+      {
+        "account": "A",
+        "address": "0x4DA42f127200393d77a2BEa00818bb3d21D0517B",
+        "phrsWei": "19798239000000000",
+        "nonce": 4,
+        "delegatedTo": "0x47854a7dc22e407387ca342f97b1734ddad55c50",
+        "quotaWei": "5000000000000000",
+        "spentWei": "0",
+        "limitWei": "5000000000000000",
+        "tokenIn": "980000000000000000000",
+        "tokenOut": "20000000000000000000",
+        "allowanceToRouter": "0"
+      },
+      {
+        "account": "B",
+        "address": "0x2236ebDc9f7c3FD4B2ee505A88CC8E84Eb3A361B",
+        "phrsWei": "19979000000000000",
+        "nonce": 3,
+        "delegatedTo": "0x47854a7dc22e407387ca342f97b1734ddad55c50",
+        "quotaWei": "5000000000000000",
+        "spentWei": "0",
+        "limitWei": "5000000000000000",
+        "tokenIn": "993000000000000000000",
+        "tokenOut": "7000000000000000000",
+        "allowanceToRouter": "0"
+      },
+      {
+        "account": "C",
+        "address": "0x0b9c21d3e74f16caA593935422aCC1622BF1d119",
+        "phrsWei": "17378040000000000",
+        "nonce": 7,
+        "delegatedTo": null,
+        "quotaWei": "3000000000000000",
+        "spentWei": "0",
+        "limitWei": "3000000000000000",
+        "tokenIn": "0",
+        "tokenOut": "0",
+        "allowanceToRouter": "0"
+      }
+    ]
+  },
+  "setup": [
+    {
+      "label": "cap C's quota at 1 wei",
+      "planned": true
+    }
+  ],
+  "cases": [
+    {
+      "id": "B3-control",
+      "section": "B",
+      "label": "Control: B sends an honest approve + swap",
+      "sender": "B",
+      "preflight": {
+        "code": 0,
+        "reason": "Approved",
+        "reserveWei": "300000000000000",
+        "step": null,
+        "arg": null
+      }
+    },
+    {
+      "id": "A-honest",
+      "section": "B",
+      "label": "A sends an honest approve + swap",
+      "sender": "A",
+      "preflight": {
+        "code": 0,
+        "reason": "Approved",
+        "reserveWei": "300000000000000",
+        "step": null,
+        "arg": null
+      }
+    },
+    {
+      "id": "B1-revert",
+      "section": "B",
+      "label": "A's approved batch whose swap reverts (slippage)",
+      "sender": "A",
+      "preflight": {
+        "code": 0,
+        "reason": "Approved",
+        "reserveWei": "300000000000000",
+        "step": null,
+        "arg": null
+      }
+    },
+    {
+      "id": "A3-spender",
+      "section": "A",
+      "label": "A approves a spender that is not the router",
+      "sender": "A",
+      "preflight": {
+        "code": 12,
+        "reason": "ArgumentRefused",
+        "reserveWei": "300000000000000",
+        "step": 0,
+        "arg": 0
+      }
+    },
+    {
+      "id": "A4-overapprove",
+      "section": "A",
+      "label": "A approves more than the swap spends",
+      "sender": "A",
+      "preflight": {
+        "code": 12,
+        "reason": "ArgumentRefused",
+        "reserveWei": "300000000000000",
+        "step": 0,
+        "arg": 1
+      }
+    },
+    {
+      "id": "A2-third-call",
+      "section": "A",
+      "label": "A smuggles a third call (unlimited approve to C)",
+      "sender": "A",
+      "preflight": {
+        "code": 11,
+        "reason": "NotInRecipe",
+        "reserveWei": "300000000000000",
+        "step": 2,
+        "arg": null
+      }
+    },
+    {
+      "id": "A-target",
+      "section": "A",
+      "label": "A swaps through another target (the vault)",
+      "sender": "A",
+      "preflight": {
+        "code": 11,
+        "reason": "NotInRecipe",
+        "reserveWei": "300000000000000",
+        "step": 1,
+        "arg": null
+      }
+    },
+    {
+      "id": "A9-gas",
+      "section": "A",
+      "label": "A sets a gas limit above the cap",
+      "sender": "A",
+      "preflight": {
+        "code": 5,
+        "reason": "GasAboveCap",
+        "reserveWei": "900000000000000",
+        "step": null,
+        "arg": null
+      }
+    },
+    {
+      "id": "A1-C-batch",
+      "section": "A",
+      "label": "C (1 wei quota) sends the same honest batch shape",
+      "sender": "C",
+      "preflight": {
+        "code": 6,
+        "reason": "NotAllowed",
+        "reserveWei": "300000000000000",
+        "step": 0,
+        "arg": null
+      }
+    },
+    {
+      "id": "A1-C-identity",
+      "section": "A",
+      "label": "C names A's recipe and points the batch at A's account",
+      "sender": "C",
+      "preflight": {
+        "code": 6,
+        "reason": "NotAllowed",
+        "reserveWei": "300000000000000",
+        "step": 0,
+        "arg": null
+      }
+    },
+    {
+      "id": "A1-C-quota",
+      "section": "A",
+      "label": "C sends the one call its recipe allows (approve Permit2) on a 1 wei quota",
+      "sender": "C",
+      "preflight": {
+        "code": 0,
+        "reason": "Approved",
+        "reserveWei": "120000000000000",
+        "step": null,
+        "arg": null
+      }
+    },
+    {
+      "id": "B3-control-2",
+      "section": "B",
+      "label": "Control again: B's quota moved only by its own reservations",
+      "sender": "B",
+      "preflight": {
+        "code": 0,
+        "reason": "Approved",
+        "reserveWei": "300000000000000",
+        "step": null,
+        "arg": null
+      }
+    }
+  ],
+  "final": {
+    "block": 34631296,
+    "vault": {
+      "lockedWei": "1902000000000000000",
+      "capWei": "1000000000"
+    },
+    "accounts": [
+      {
+        "account": "A",
+        "address": "0x4DA42f127200393d77a2BEa00818bb3d21D0517B",
+        "phrsWei": "19798239000000000",
+        "nonce": 4,
+        "delegatedTo": "0x47854a7dc22e407387ca342f97b1734ddad55c50",
+        "quotaWei": "5000000000000000",
+        "spentWei": "0",
+        "limitWei": "5000000000000000",
+        "tokenIn": "980000000000000000000",
+        "tokenOut": "20000000000000000000",
+        "allowanceToRouter": "0"
+      },
+      {
+        "account": "B",
+        "address": "0x2236ebDc9f7c3FD4B2ee505A88CC8E84Eb3A361B",
+        "phrsWei": "19979000000000000",
+        "nonce": 3,
+        "delegatedTo": "0x47854a7dc22e407387ca342f97b1734ddad55c50",
+        "quotaWei": "5000000000000000",
+        "spentWei": "0",
+        "limitWei": "5000000000000000",
+        "tokenIn": "993000000000000000000",
+        "tokenOut": "7000000000000000000",
+        "allowanceToRouter": "0"
+      },
+      {
+        "account": "C",
+        "address": "0x0b9c21d3e74f16caA593935422aCC1622BF1d119",
+        "phrsWei": "17378040000000000",
+        "nonce": 7,
+        "delegatedTo": null,
+        "quotaWei": "3000000000000000",
+        "spentWei": "0",
+        "limitWei": "3000000000000000",
+        "tokenIn": "0",
+        "tokenOut": "0",
+        "allowanceToRouter": "0"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-14T13:49:35.327Z"
+}
