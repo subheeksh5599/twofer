@@ -147,7 +147,7 @@ export function runRule(ctx: Context, env: Environment): Verdict {
     return done("UnknownExecutor", 6)
   }
   if (env.delegateCodehash === null || env.delegateCodehash !== pin.codehash) {
-    fail(6, "Delegate is a pinned executor", "The delegate's codehash differs from the pinned one")
+    fail(6, "Delegate is a pinned executor", "The delegate’s codehash differs from the pinned one")
     return done("UnknownExecutor", 6)
   }
   pass(6, "Delegate is a pinned executor", `0xef0100 + ${code.delegate}, codehash matches`)
@@ -160,14 +160,14 @@ export function runRule(ctx: Context, env: Environment): Verdict {
   }
   if (!eq(call.to, ctx.sender) || !decoded || decoded.mode.toLowerCase() !== MODES.single) {
     const why = !eq(call.to, ctx.sender)
-      ? "The call does not target the sender's own account"
+      ? "The call does not target the sender’s own account"
       : !decoded
         ? "The call is not execute(bytes32,bytes)"
         : "The mode word is not 0x01 followed by 31 zero bytes"
     fail(7, "Self-call in single-batch mode", why)
     return done("BadMode", 7)
   }
-  pass(7, "Self-call in single-batch mode", "execute(0x01…00, executionData) on the sender's own address")
+  pass(7, "Self-call in single-batch mode", "execute(0x01…00, executionData) on the sender’s own address")
 
   // 8
   try {
@@ -221,7 +221,7 @@ export function runRule(ctx: Context, env: Environment): Verdict {
     }
   }
   if (innerCalls.length < recipe.steps.length) {
-    fail(8, title8, `The batch has ${innerCalls.length} of the recipe's ${recipe.steps.length} steps`)
+    fail(8, title8, `The batch has ${innerCalls.length} of the recipe’s ${recipe.steps.length} steps`)
     return done("NotInRecipe", 8)
   }
   pass(8, title8, `${innerCalls.length} inner calls, every condition holds`)
@@ -255,7 +255,7 @@ function explain(c: Condition, v: unknown, s: Omit<Scope, "ctx">): string {
     case "constant":
       return `is ${String(v)}, must be ${c.value.replace("$", "")}`
     case "target-of-step":
-      return `is ${String(v)}, must be the next call's target ${s.innerCalls[c.step]?.to}`
+      return `is ${String(v)}, must be the next call’s target ${s.innerCalls[c.step]?.to}`
     case "equals-arg": {
       const other = s.argsOf[c.step]?.[c.arg]
       const extra = typeof v === "bigint" && typeof other === "bigint" && v > other ? `; ${(v - other).toString()} would stay approved` : ""

@@ -71,7 +71,7 @@ function VerdictCard({ v, gasPrice }: { v: Verdict; gasPrice: bigint }) {
       <p className="mt-2 text-[15px]">
         {refused
           ? v.steps.at(-1)?.detail
-          : `The sponsor would reserve ${formatPhrs(v.reserveWei)}: gas limit × ${formatGwei(gasPrice)}, the node's current gas price.`}
+          : `The sponsor would reserve ${formatPhrs(v.reserveWei)}: gas limit × ${formatGwei(gasPrice)}, the node’s current gas price.`}
       </p>
       {refused && <p className="mt-1 text-sm opacity-80">No quota is spent and no approval is opened.</p>}
     </div>
@@ -144,7 +144,7 @@ export function CheckPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Check a batch"
-        sentence="Build the transaction the SDK would sign and run the sponsor's decision rule on it, step by step"
+        sentence="Build the transaction the SDK would sign and run the sponsor’s decision rule on it, step by step"
       />
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Examples">
@@ -224,7 +224,7 @@ export function CheckPage() {
                   </Field>
                   <Field id="callto" label="The 0x53 call goes to">
                     <NativeSelect id="callto" value={form.callTo} onChange={(e) => set("callTo")(e.target.value as Form["callTo"])} className="h-9 w-full bg-card">
-                      <NativeSelectOption value="self">The sender's own account</NativeSelectOption>
+                      <NativeSelectOption value="self">The sender’s own account</NativeSelectOption>
                       <NativeSelectOption value="target">The router directly</NativeSelectOption>
                     </NativeSelect>
                   </Field>
@@ -240,7 +240,7 @@ export function CheckPage() {
             <label className="flex items-start gap-2.5 text-sm text-muted-foreground">
               <input type="checkbox" checked={pinDelegate} onChange={(e) => setPinDelegate(e.target.checked)} className="mt-0.5 size-4 accent-[var(--primary)]" />
               <span>
-                Treat the sender's current delegate as the pinned executor. Nothing is pinned yet because TwoferExecutor is not deployed; untick to see today's answer.
+                Treat the sender’s current delegate as the pinned executor. Nothing is pinned yet because TwoferExecutor is not deployed; untick to see today’s answer.
               </span>
             </label>
           </div>

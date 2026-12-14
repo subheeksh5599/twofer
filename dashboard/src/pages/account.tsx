@@ -139,8 +139,8 @@ export function AccountPage() {
                 <>
                   <dt className="text-muted-foreground">Delegate</dt>
                   <dd>
-                    <a href={href("account", { a: read.codeKind.delegate })} className="text-primary underline-offset-4 hover:underline">
-                      <Mono>{read.codeKind.delegate}</Mono>
+                    <a href={href("account", { a: read.codeKind.delegate })} title={read.codeKind.delegate} className="whitespace-nowrap text-primary underline-offset-4 hover:underline">
+                      <Mono className="break-normal">{short(read.codeKind.delegate, 10, 8)}</Mono>
                     </a>
                   </dd>
                   <dt className="text-muted-foreground">Delegate code</dt>

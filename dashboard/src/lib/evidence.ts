@@ -72,7 +72,7 @@ export async function verifyEvidence(): Promise<Claim[]> {
     {
       id: "code",
       group: "Activation",
-      claim: "The account's code is a delegation designator",
+      claim: "The account’s code is a delegation designator",
       recorded: ACTIVATION.code,
       live: code,
       ok: code.toLowerCase() === ACTIVATION.code,

@@ -16,7 +16,7 @@ export const REASONS = [
   { code: 10, name: "ForbiddenTarget", meaning: "An inner call targets the account, the sponsor or the registry" },
   { code: 11, name: "NotInRecipe", meaning: "Inner calls do not match the named recipe" },
   { code: 12, name: "ArgumentRefused", meaning: "An argument breaks a recipe condition" },
-  { code: 13, name: "InsufficientQuota", meaning: "Sender's quota cannot cover the reservation" },
+  { code: 13, name: "InsufficientQuota", meaning: "Sender’s quota cannot cover the reservation" },
 ] as const
 
 export type ReasonName = (typeof REASONS)[number]["name"]
@@ -126,9 +126,9 @@ export function describeCondition(c: Condition, recipe: Recipe): string {
     case "constant":
       return `equals ${c.value.replace("$", "")}`
     case "target-of-step":
-      return `equals step ${c.step}'s target`
+      return `equals step ${c.step}’s target`
     case "equals-arg":
-      return `equals step ${c.step}'s ${name(c.step, c.arg)}`
+      return `equals step ${c.step}’s ${name(c.step, c.arg)}`
     case "path-starts-with":
       return `starts with ${c.value.replace("$", "")}`
   }
