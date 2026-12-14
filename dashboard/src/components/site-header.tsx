@@ -29,7 +29,7 @@ export function ChainHead() {
       title={error ?? "Latest block on Pharos Atlantic"}
     >
       <span className="text-muted-foreground">{stale ? "Last block read" : "Block"}</span>
-      <span key={head.number} className="num font-medium text-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--dur-short)">
+      <span key={head.number} className="num font-medium text-foreground motion-safe:animate-in motion-safe:fade-in-40 motion-safe:duration-(--dur-micro)">
         {head.number.toLocaleString("en-US")}
       </span>
     </a>
