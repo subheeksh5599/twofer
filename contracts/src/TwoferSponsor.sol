@@ -10,7 +10,7 @@ import {ISponsor, ISponsorRegistry} from "./ISponsor.sol";
 ///         so the sponsor never pays for an approval that outlives the call that spends it.
 /// @dev    Rules this follows on Atlantic:
 ///         - deterministic: no block values, no external calls;
-///         - willPay writes exactly one slot, quota[sender];
+///         - willPay writes exactly one slot, spent[sender];
 ///         - declines return false (never revert on a well-formed context), so check() can say why.
 contract TwoferSponsor is ISponsor {
     // ------------------------------------------------------------------ reasons
@@ -61,7 +61,12 @@ contract TwoferSponsor is ISponsor {
     bool public paused;
     uint64 public maxGasPerTx;
 
-    mapping(address sender => uint256) public quota;
+    /// @notice What every sender may reserve in total unless the owner set a limit for them.
+    uint256 public defaultQuota;
+    /// @dev Per-sender limit set by the owner; 0 means "use defaultQuota". Read-only inside willPay.
+    mapping(address sender => uint256) public quotaOverride;
+    /// @dev The only slot willPay writes.
+    mapping(address sender => uint256) public spent;
     mapping(address executor => bytes32) public pinnedCodehash;
     mapping(bytes32 id => Recipe) internal _recipes;
     /// @dev conditions per (recipe, step): kind | arg<<8 | refStep<<16 | refArg<<24 | value<<96 (value up to 160 bits)
@@ -76,6 +81,7 @@ contract TwoferSponsor is ISponsor {
     event RecipeSet(bytes32 indexed id, bool batch, uint256 steps, bytes32 rulesHash);
     event RecipeRetired(bytes32 indexed id);
     event QuotaSet(address indexed sender, uint256 quota);
+    event DefaultQuotaSet(uint256 quota);
     event ExecutorPinned(address indexed executor, bytes32 codehash);
     event GasCapSet(uint64 maxGasPerTx);
     event PausedSet(bool paused);
@@ -103,8 +109,9 @@ contract TwoferSponsor is ISponsor {
     function willPay(PaymentContext calldata ctx) external returns (bool) {
         (Reason r, uint256 reserve,,) = _decide(ctx, msg.sender);
         if (r != Reason.Approved) return false;
-        uint256 remaining = quota[ctx.sender] - reserve; // _decide checked it covers the reserve
-        quota[ctx.sender] = remaining;
+        uint256 used = spent[ctx.sender] + reserve;
+        spent[ctx.sender] = used;
+        uint256 remaining = limitOf(ctx.sender) - used; // _decide checked the limit covers it
         bytes32 id = bytes32(ctx.payerData);
         emit Approved(ctx.sender, ctx.nonce, id, reserve, remaining, _recipes[id].rulesHash);
         return true;
@@ -169,9 +176,27 @@ contract TwoferSponsor is ISponsor {
         emit ExecutorPinned(executor, h);
     }
 
+    /// @notice Set one sender's total limit (0 returns them to the default).
     function setQuota(address sender, uint256 amount) external onlyOwner {
-        quota[sender] = amount;
+        quotaOverride[sender] = amount;
         emit QuotaSet(sender, amount);
+    }
+
+    function setDefaultQuota(uint256 amount) external onlyOwner {
+        defaultQuota = amount;
+        emit DefaultQuotaSet(amount);
+    }
+
+    function limitOf(address sender) public view returns (uint256) {
+        uint256 o = quotaOverride[sender];
+        return o == 0 ? defaultQuota : o;
+    }
+
+    /// @notice What the sender can still reserve.
+    function quota(address sender) public view returns (uint256) {
+        uint256 l = limitOf(sender);
+        uint256 s = spent[sender];
+        return s >= l ? 0 : l - s;
     }
 
     function setMaxGasPerTx(uint64 cap) external onlyOwner {
@@ -321,7 +346,7 @@ contract TwoferSponsor is ISponsor {
         }
 
         // 9: quota
-        if (quota[ctx.sender] < reserve) return (Reason.InsufficientQuota, reserve, NONE, NONE);
+        if (quota(ctx.sender) < reserve) return (Reason.InsufficientQuota, reserve, NONE, NONE);
         return (Reason.Approved, reserve, NONE, NONE);
     }
 

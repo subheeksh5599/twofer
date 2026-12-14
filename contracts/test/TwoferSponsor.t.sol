@@ -189,8 +189,8 @@ contract SponsorTest is Base {
         sponsor.willPay(ctx);
         (, bytes32[] memory writes) = vm.accesses(address(sponsor));
         assertEq(writes.length, 1, "one slot written");
-        assertEq(uint256(vm.load(address(sponsor), writes[0])), sponsor.quota(A), "the slot written is quota[A]");
-        assertEq(writes[0], keccak256(abi.encode(A, uint256(1))), "quota mapping is slot 1");
+        assertEq(uint256(vm.load(address(sponsor), writes[0])), sponsor.spent(A), "the slot written is spent[A]");
+        assertEq(writes[0], keccak256(abi.encode(A, uint256(3))), "spent mapping is slot 3");
     }
 
     function test_CheckAndWillPayAgreeOnEveryCase() public {
@@ -235,6 +235,34 @@ contract SponsorTest is Base {
         assertFalse(ok, "body reverted");
         assertEq(tin.allowance(A, address(router)), 0);
         assertEq(sponsor.quota(A), QUOTA - uint256(GAS) * FEE, "reservation kept, as the protocol says");
+    }
+
+    function test_DefaultQuotaCoversNewSenders() public {
+        vm.signAndAttachDelegation(address(executor), C_PK);
+        ISponsor.PaymentContext memory ctx = _batchCtx(C, _honestSwap(C), RecipeWords.APPROVE_SWAP);
+        (uint8 r,,) = _check(C, ctx);
+        assertEq(r, uint8(TwoferSponsor.Reason.InsufficientQuota), "no default yet");
+        vm.prank(OWNER);
+        sponsor.setDefaultQuota(uint256(GAS) * FEE);
+        (r,,) = _check(C, ctx);
+        assertEq(r, 0, "default covers one batch");
+        vm.prank(C);
+        assertTrue(sponsor.willPay(ctx));
+        assertEq(sponsor.quota(C), 0, "and only one");
+        vm.prank(C);
+        assertFalse(sponsor.willPay(ctx));
+    }
+
+    function test_OverrideReplacesTheDefault() public {
+        vm.startPrank(OWNER);
+        sponsor.setDefaultQuota(1 ether);
+        sponsor.setQuota(C, 5 wei);
+        vm.stopPrank();
+        assertEq(sponsor.quota(C), 5);
+        assertEq(sponsor.quota(makeAddr("anyone")), 1 ether);
+        vm.prank(OWNER);
+        sponsor.setQuota(C, 0);
+        assertEq(sponsor.quota(C), 1 ether, "0 returns to the default");
     }
 
     function test_OnlyOwnerConfigures() public {
