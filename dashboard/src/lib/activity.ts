@@ -1,4 +1,6 @@
-import { decodeFunctionResult, encodeFunctionData, getAddress, type Address, type Hex } from "viem"
+import { decodeFunctionResult, encodeFunctionData, getAddress, stringToHex, type Address, type Hex } from "viem"
+
+const RECIPE_IDS = ["approve-swap-v1", "approve-deposit-v1", "approve-permit2-v1"] as const
 
 import { DEPLOYMENT } from "./deployment"
 import { rpc, rpcBatch } from "./rpc"
@@ -122,6 +124,8 @@ export type Explanation = {
   senderBalanceChangeWei: bigint | null
   /** TwoferSponsor.check() replayed from the sender at the block before inclusion. */
   replay: { code: number; reason: string; step: number | null; arg: number | null; recipe: string } | null
+  /** For a transaction another payer covered without naming a recipe: the recipe under which TwoferSponsor would have paid, if any. */
+  wouldPayAs: string | null
   replayError: string | null
 }
 
@@ -144,9 +148,8 @@ export async function explainTx(hash: Hex): Promise<Explanation> {
   }
   let replay: Explanation["replay"] = null
   let replayError: string | null = null
-  if (tx.type === "0x53" && tx.to && block > 0) {
-    try {
-      const payerData = (tx.payerData ?? "0x") as Hex
+  let wouldPayAs: string | null = null
+  const replayWith = async (payerData: Hex) => {
       const data = encodeFunctionData({
         abi: SPONSOR_ABI,
         functionName: "check",
@@ -158,20 +161,34 @@ export async function explainTx(hash: Hex): Promise<Explanation> {
             gasLimit: hexBig(tx.gas),
             maxFeePerGas: hexBig(tx.maxFeePerGas ?? tx.gasPrice),
             effectivePriorityFeePerGas: 0n,
-            calls: [{ to: getAddress(tx.to), value: hexBig(tx.value), data: tx.input }],
+            calls: [{ to: getAddress(tx.to!), value: hexBig(tx.value), data: tx.input }],
             payerData,
           },
         ],
       })
       // the sponsor at the state the node saw: one block before inclusion
       const out = await rpc<Hex>("eth_call", [{ from: sender, to: DEPLOYMENT.sponsor, data }, "0x" + (block - 1).toString(16)])
-      const [code, , step, arg] = decodeFunctionResult({ abi: SPONSOR_ABI, functionName: "check", data: out }) as [number, bigint, number, number]
+      return decodeFunctionResult({ abi: SPONSOR_ABI, functionName: "check", data: out }) as [number, bigint, number, number]
+  }
+  if (tx.type === "0x53" && tx.to && block > 0) {
+    try {
+      const payerData = (tx.payerData ?? "0x") as Hex
+      const [code, , step, arg] = await replayWith(payerData)
       replay = {
         code,
         reason: REASONS[code]?.name ?? `code ${code}`,
         step: step === 255 ? null : step,
         arg: arg === 255 ? null : arg,
         recipe: payerData.length === 66 ? recipeName(payerData) || "(none)" : "(none)",
+      }
+      if (code !== 0 && payer !== DEPLOYMENT.sponsor && payerData.length !== 66) {
+        for (const id of RECIPE_IDS) {
+          const [c] = await replayWith(stringToHex(id, { size: 32 }))
+          if (c === 0) {
+            wouldPayAs = id
+            break
+          }
+        }
       }
     } catch (e) {
       replayError = (e as Error).message
@@ -189,6 +206,7 @@ export async function explainTx(hash: Hex): Promise<Explanation> {
     chargedWei: rc ? hexBig(rc.gasUsed) * hexBig(rc.effectiveGasPrice) : 0n,
     senderBalanceChangeWei: balanceChange,
     replay,
+    wouldPayAs,
     replayError,
   }
 }

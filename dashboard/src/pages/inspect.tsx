@@ -116,6 +116,11 @@ export function InspectPage() {
                       : "Another payer covered this one. This is what TwoferSponsor would have said had it been named, with the same payerData."}{" "}
                     {REASONS[x.replay.code]?.meaning}.
                   </p>
+                  {x.wouldPayAs && (
+                    <p className="mt-2 text-sm">
+                      <Pill tone="ok">Would pay</Pill> had the sender named <Mono>{x.wouldPayAs}</Mono> in payerData: the same batch is a Twofer recipe.
+                    </p>
+                  )}
                 </>
               ) : (
                 <p className="text-coral-ink">{x.replayError}</p>
