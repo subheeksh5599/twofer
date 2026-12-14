@@ -60,3 +60,25 @@ Every gasless app on Pharos today makes a user send two sponsored transactions t
 - [Documentation](#documentation)
 - [License](#license)
 
+## What Twofer is NOT
+
+- **Not a paymaster service.** Production sponsorship elsewhere usually runs a server that checks the request and signs approval. Twofer has no server and no signing key: the decision is the sponsor contract's `willPay`, evaluated by every node.
+- **Not account permissions.** On-chain call scoping already exists for smart accounts, limiting what an account may do. Twofer limits what a **sponsor will pay for**, which is a different party with a different budget at risk.
+- **Not a new wallet.** The executor is a minimal ERC-7821 batch executor. Twofer pins its codehash so the sponsor knows exactly what code will run.
+- **Not batching for its own sake.** Twofer refuses any batch that is not a published recipe. An arbitrary multicall is declined.
+- **Not a fix for reverts.** If the swap reverts, the approve reverts with it, but the sponsor still pays the gas. That is the protocol's rule, and Twofer reports it rather than hiding it.
+
+## The problem I set out to solve
+
+The Pharos `0x53` spec says `calls` "MUST contain exactly one element". A plain account can therefore only sponsor one call per transaction, and a two-step DeFi action becomes two sponsored transactions:
+
+| | Two sponsored transactions | Twofer |
+|---|---|---|
+| Quota reservations | 2 | 1 |
+| Approve sponsored, second step declined | Approval stays open | Impossible: one transaction, all or nothing |
+| Second step reverts | Approval stays open | The approve rolls back with it |
+| Approval to an arbitrary spender | Sponsor pays for it | Declined before anything runs |
+| PHRS the user must hold | Some, once, to activate | None |
+
+The obvious workaround makes it worse. EIP-7702 lets an account run code and call itself, so a sponsor could allowlist "calls to the sender". That pays for anything the account's code does, which is a blank cheque.
+
