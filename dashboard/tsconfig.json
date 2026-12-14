@@ -12,7 +12,8 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": false,
     "types": ["vite/client", "node"],
-    "paths": { "@/*": ["./src/*"] }
+    "paths": { "@/*": ["./src/*"], "@twofer/sdk": ["../sdk/src/index.ts"], "viem": ["./node_modules/viem"], "viem/*": ["./node_modules/viem/*"] },
+    "allowImportingTsExtensions": true
   },
   "include": ["src", "vite.config.ts"]
 }

@@ -12,3 +12,5 @@ out/
 cache/
 broadcast/
 reports/
+dashboard/e2e/run.log
+dashboard/e2e/failure.png
