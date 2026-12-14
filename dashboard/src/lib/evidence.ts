@@ -1,7 +1,9 @@
 import { create } from "zustand"
 import { getAddress, isAddressEqual, keccak256 } from "viem"
 
+import receipts from "../../../docs/receipts/atlantic.json"
 import { ACTIVATION, STANDARD_CONTRACTS } from "./chain"
+import { DEPLOYMENT } from "./deployment"
 import { hexToBig, hexToNum, rpcBatch, toHex } from "./rpc"
 import { SIGNATURES, selectorOf } from "./spec"
 
@@ -12,7 +14,7 @@ import { SIGNATURES, selectorOf } from "./spec"
 
 export type Claim = {
   id: string
-  group: "Activation" | "Standard contracts" | "Selectors"
+  group: "Twofer on Atlantic" | "Activation" | "Standard contracts" | "Selectors"
   claim: string
   recorded: string
   live: string | null
@@ -126,7 +128,88 @@ export async function verifyEvidence(): Promise<Claim[]> {
       ok: selectorOf(sig) === sel,
     })),
   ]
-  return claims
+  return [...(await verifyDeployment()), ...claims]
+}
+
+type Receipt53 = { status: string; type: string; blockNumber: string; gasUsed: string }
+
+/** Twofer's own contracts and transactions, as recorded in contracts/deployments and docs/receipts. */
+async function verifyDeployment(): Promise<Claim[]> {
+  const pp = receipts.publicPayerBatch
+  const sp = receipts.selfPaid
+  const contracts = [
+    ["TwoferSponsor", DEPLOYMENT.sponsor],
+    ["TwoferExecutor", DEPLOYMENT.executor],
+    ["Test token in", DEPLOYMENT.tokenIn],
+    ["Test swap", DEPLOYMENT.router],
+    ["Test vault", DEPLOYMENT.vault],
+  ] as const
+  const allowanceData = (owner: string) => "0xdd62ed3e" + owner.slice(2).toLowerCase().padStart(64, "0") + DEPLOYMENT.router.slice(2).toLowerCase().padStart(64, "0")
+  const reqs = [
+    ...contracts.map(([, a]) => ({ method: "eth_getCode", params: [a, "latest"] })),
+    { method: "eth_getCode", params: [DEPLOYMENT.senderA, "latest"] },
+    { method: "eth_getCode", params: [DEPLOYMENT.senderB, "latest"] },
+    { method: "eth_getTransactionReceipt", params: [pp.tx] },
+    { method: "eth_getTransactionByHash", params: [pp.tx] },
+    { method: "eth_getTransactionReceipt", params: [sp.tx] },
+    { method: "eth_call", params: [{ to: DEPLOYMENT.tokenIn, data: allowanceData(pp.sender) }, "latest"] },
+    { method: "eth_getBalance", params: [pp.sender, toHex(pp.block - 1)] },
+    { method: "eth_getBalance", params: [pp.sender, toHex(pp.block)] },
+  ]
+  const out = await rpcBatch<unknown[]>(reqs, 20_000)
+  const codes = out.slice(0, contracts.length) as string[]
+  const [codeA, codeB, r53, t53, rSelf, allowance, balBefore, balAfter] = out.slice(contracts.length) as [string, string, Receipt53, Tx & { from: string }, Receipt53, string, string, string]
+  const designator = ("0xef0100" + DEPLOYMENT.executor.slice(2)).toLowerCase()
+  return [
+    ...contracts.map(([name, a], i) => ({
+      id: `code-${a}`,
+      group: "Twofer on Atlantic" as const,
+      claim: `${name} has code`,
+      recorded: "deployed",
+      live: `${n(bytes(codes[i]))} bytes`,
+      ok: bytes(codes[i]) > 0,
+    })),
+    {
+      id: "delegations",
+      group: "Twofer on Atlantic",
+      claim: "Accounts A and B are delegated to TwoferExecutor",
+      recorded: "0xef0100 + executor",
+      live: [codeA, codeB].map((c) => (c.toLowerCase() === designator ? "delegated" : c.slice(0, 10))).join(", "),
+      ok: codeA.toLowerCase() === designator && codeB.toLowerCase() === designator,
+    },
+    {
+      id: "p53",
+      group: "Twofer on Atlantic",
+      claim: "Approve + swap went through as one 0x53, sender paid no gas",
+      recorded: `type 0x53, success, block ${n(pp.block)}`,
+      live: r53 ? `type ${r53.type}, ${r53.status === "0x1" ? "success" : "failed"}, block ${n(hexToNum(r53.blockNumber))}` : "not found",
+      ok: !!r53 && r53.type === "0x53" && r53.status === "0x1" && !!t53 && t53.from.toLowerCase() === pp.sender.toLowerCase(),
+    },
+    {
+      id: "p53-balance",
+      group: "Twofer on Atlantic",
+      claim: "The sender’s PHRS did not move in that block",
+      recorded: "0 wei change",
+      live: `${(hexToBig(balAfter) - hexToBig(balBefore)).toString()} wei change`,
+      ok: hexToBig(balAfter) === hexToBig(balBefore),
+    },
+    {
+      id: "p53-allowance",
+      group: "Twofer on Atlantic",
+      claim: "No allowance to the swap is left open",
+      recorded: "0",
+      live: hexToBig(allowance).toString(),
+      ok: hexToBig(allowance) === 0n,
+    },
+    {
+      id: "self",
+      group: "Twofer on Atlantic",
+      claim: "The same batch, self-paid through the delegated account",
+      recorded: `success, block ${n(sp.block)}`,
+      live: rSelf ? `${rSelf.status === "0x1" ? "success" : "failed"}, block ${n(hexToNum(rSelf.blockNumber))}` : "not found",
+      ok: !!rSelf && rSelf.status === "0x1",
+    },
+  ]
 }
 
 type EvidenceState = {

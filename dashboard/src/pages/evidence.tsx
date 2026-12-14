@@ -7,8 +7,9 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { ACTIVATION } from "@/lib/chain"
 import { useEvidence, type Claim } from "@/lib/evidence"
 import { EXPLORER } from "@/lib/rpc"
+import receipts from "../../../docs/receipts/atlantic.json"
 
-const GROUPS: Claim["group"][] = ["Activation", "Standard contracts", "Selectors"]
+const GROUPS: Claim["group"][] = ["Twofer on Atlantic", "Activation", "Standard contracts", "Selectors"]
 
 export function EvidencePage() {
   const { claims, error, checkedAt, running, run } = useEvidence()
@@ -21,7 +22,7 @@ export function EvidencePage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Evidence"
-        sentence="Every fact the design rests on, read again from Pharos Atlantic in your browser and compared with what docs/EVIDENCE.md recorded."
+        sentence="Twofer’s own deployment and transactions, and every fact the design rests on, read again from Pharos Atlantic and compared with the record."
         actions={
           <Button variant="outline" onClick={() => void run()} disabled={running}>
             <RotateCw className={running ? "motion-safe:animate-spin" : undefined} />
@@ -54,7 +55,9 @@ export function EvidencePage() {
           <PanelHead
             title={g}
             aside={
-              g === "Activation" ? (
+              g === "Twofer on Atlantic" ? (
+                <ExtLink href={`${EXPLORER}/tx/${receipts.publicPayerBatch.tx}`}>Open the 0x53</ExtLink>
+              ) : g === "Activation" ? (
                 <ExtLink href={`${EXPLORER}/tx/${ACTIVATION.tx}`}>Open the transaction</ExtLink>
               ) : g === "Selectors" ? (
                 "Computed with keccak256 here"
