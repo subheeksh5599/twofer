@@ -17,9 +17,9 @@ Not findings: the verdict card's 200 ms fade and rise keyed on the reason (it ex
 
 | Plan | Depends on | Status |
 |---|---|---|
-| [001-block-height-crossfade](001-block-height-crossfade.md) | 004 | planned |
-| [002-drawer-curve](002-drawer-curve.md) | 004 | planned |
-| [003-remove-toast](003-remove-toast.md) | none | planned |
-| [004-duration-tokens](004-duration-tokens.md) | none | planned |
-| [005-share-bar-grow](005-share-bar-grow.md) | 004 | planned |
-| [006-failing-step-wash](006-failing-step-wash.md) | 004 | planned |
+| [001-block-height-crossfade](001-block-height-crossfade.md) | 004 | done |
+| [002-drawer-curve](002-drawer-curve.md) | 004 | done |
+| [003-remove-toast](003-remove-toast.md) | none | done |
+| [004-duration-tokens](004-duration-tokens.md) | none | done |
+| [005-share-bar-grow](005-share-bar-grow.md) | 004 | done |
+| [006-failing-step-wash](006-failing-step-wash.md) | 004 | done |
