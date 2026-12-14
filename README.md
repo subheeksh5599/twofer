@@ -35,9 +35,11 @@ ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 | SDK (`twofer.activate`, `twofer.send`) | **Built** | [`sdk/`](sdk/README.md): activate, recipe builders, preflight against the deployed sponsor, `0x53` send |
 | EIP-7702 on Atlantic | **Live on the chain** | Type-`0x04` tx included at block 31872311, account code reads `0xef0100…` ([evidence](docs/EVIDENCE.md#eip-7702-is-live-on-atlantic)) |
 | Activating a never-funded account with no PHRS | **Seen on the chain** | One relayer-paid type-`0x04` tx moved a zero-balance account from nonce 0 to 1, balance 0 before and after ([evidence](docs/EVIDENCE.md#a-never-funded-account-activated-with-zero-phrs)) |
-| A `0x53` sent from a delegated account | Day-one check | The spec allows it: "The sender account MUST have empty code or delegation code" ([evidence](docs/EVIDENCE.md#what-the-0x53-spec-says)) |
+| A `0x53` sent from a delegated account | **Sent** | The approve + swap row above: a delegated account's `0x53`, included with status success |
 | Standard contracts on Atlantic (Permit2, Multicall3, CREATE2 deployer) | **Live on the chain** | `eth_getCode` reads ([evidence](docs/EVIDENCE.md#standard-contracts-already-on-atlantic)) |
-| Boundary verification receipts | **Run** | Every reason code from `check()` and `willPay` as `eth_call`s from the real sender ([receipts](docs/receipts/atlantic.json)) |
+| Boundary verification receipts | **Run as reads; sponsored run waits on the vault** | Every reason code from `check()` and `willPay` as `eth_call`s from the real sender ([receipts](docs/receipts/atlantic.json)); `make verify-dry` answers all 12 A/B/C cases ([dry run](docs/receipts/verify-dry.json)); `make verify` sends them as `0x53`s once the vault is funded ([plan](docs/VERIFICATION.md)) |
+| `willPay` gas on Atlantic | **Measured** | About 100,000 gas for an approved approve + swap check, about 72,000 for a plain account's single call, read with `eth_estimateGas` from the real sender ([gas](docs/receipts/gas.json)) |
+| Keyless reproduction | **Passing** | `make reproduce` confirms all 20 published transactions on Atlantic |
 | Console ([`dashboard/`](dashboard/README.md)) | **Live** at [twofer-five.vercel.app/dashboard](https://twofer-five.vercel.app/dashboard/) | Connect a wallet, create and activate a Twofer account, and send approve + swap as one `0x53`; manage and fund the sponsor; inspect any transaction ([e2e run](dashboard/e2e/last-run.json)) |
 
 ## The 20-second pitch
@@ -186,13 +188,23 @@ The full list, with the accounts and the evidence each case records, is in [docs
 
 ## Build plan
 
-The step-by-step plan, each step with its acceptance test, is in [docs/BUILD.md](docs/BUILD.md). The first step decides whether the rest is worth building: send one `0x53` from a delegated account on Atlantic.
+Every step and its status is in [docs/BUILD.md](docs/BUILD.md). All are built except the sponsored run, which waits on funding the sponsor's registry vault.
+
+### Verify it yourself
+
+```bash
+make install
+make test          # 42 Foundry tests + the SDK tests
+make reproduce     # no keys: re-reads every published transaction on Atlantic
+make verify-dry    # keys for A, B, C in .env: asks the deployed sponsor about every boundary case, sends nothing
+make verify        # sends every case as a 0x53 paid by TwoferSponsor, writes docs/FEE_ATTRIBUTION.md
+```
 
 ## Limitations
 
-- **One unverified platform behaviour.** A `0x53` from a delegated account is allowed by the spec but not yet seen live. It is day-one check D1.
+- **The sponsored run is not done yet.** TwoferSponsor's registry vault holds 1.9 PHRS; the node refuses its `0x53`s until it reaches the water level, about 20 PHRS at its 1 gwei cap. The `0x53` from a delegated account that is on chain was paid by the public faucet sponsor, not under Twofer's policy.
 - **Recipes, not a language.** Twofer ships three recipes. Each new one is a reviewed addition, not free-form conditions.
-- **Gas for decoding.** Checking a batch inside `willPay` costs gas that comes out of the transaction's limit. Batches are capped at 4 inner calls, and the cost per call will be measured and published.
+- **Gas for decoding.** Checking a batch inside `willPay` costs gas that comes out of the transaction's limit. Batches are capped at 4 inner calls. An approved 2-call check costs about 100,000 gas on Atlantic ([gas](docs/receipts/gas.json)).
 - **Reverts still cost the sponsor.** All-or-nothing protects the user's allowance, not the sponsor's gas.
 - **A self-deployed sponsor must lock the registry's water level** before it can sponsor anything.
 
