@@ -5,6 +5,7 @@ import { ExtLink, Mono, PageHeader, Panel, PanelHead, Pill, Stat, type Tone } fr
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ACTIVATION, formatGwei, scanRecent, short } from "@/lib/chain"
+import { DEPLOYMENT } from "@/lib/deployment"
 import { useEvidence } from "@/lib/evidence"
 import { href } from "@/lib/router"
 import { EXPLORER } from "@/lib/rpc"
@@ -28,10 +29,11 @@ const SURFACES: { name: string; part: string; tone: Tone; status: string; link?:
   { name: "EIP-7702 on Atlantic", part: "Chain", tone: "ok", status: "Live", link: href("evidence") },
   { name: "Zero-PHRS activation", part: "Chain", tone: "ok", status: "Seen", link: href("account", { a: ACTIVATION.account }) },
   { name: "Permit2, Multicall3, CREATE2 deployer", part: "Standard contracts", tone: "ok", status: "Live", link: href("evidence") },
-  { name: "Decision rule", part: "Runs in this console", tone: "ok", status: "Ported", link: href("check") },
-  { name: "TwoferSponsor", part: "willPay policy", tone: "plan", status: "Not built" },
-  { name: "TwoferExecutor", part: "ERC-7821 executor", tone: "plan", status: "Not built" },
-  { name: "SDK", part: "activate, build, preflight, send", tone: "plan", status: "Not built" },
+  { name: "TwoferSponsor", part: "willPay policy, deployed", tone: "ok", status: "Live", link: href("sponsor") },
+  { name: "TwoferExecutor", part: "ERC-7821 executor, accounts A and B delegated", tone: "ok", status: "Live", link: href("account", { a: DEPLOYMENT.executor }) },
+  { name: "Approve + swap as one 0x53", part: "Sent, paid by the public faucet sponsor", tone: "ok", status: "Sent", link: href("evidence") },
+  { name: "Sponsor vault", part: "Below the registry water level", tone: "plan", status: "Needs funds", link: href("sponsor") },
+  { name: "SDK", part: "Node scripts in ops/ today", tone: "plan", status: "Not packaged" },
 ]
 
 type Scan = Awaited<ReturnType<typeof scanRecent>>
@@ -71,7 +73,7 @@ export function OverviewPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Overview"
-        sentence="Twofer is in design. What the chain already shows is read live; what is not built yet says so."
+        sentence="Twofer’s policy and executor are deployed on Atlantic. Everything here is read live; what is not done yet says so."
         actions={
           <Button nativeButton={false} render={<a href={href("check")} />} className="h-10 px-4">
             Check a batch
