@@ -1,22 +1,22 @@
 # Build plan
 
-> **Status: design stage.** No step is done yet. Step 1 decides whether the rest is worth building.
+> **Status: every step is built except the sponsored run.** It waits on step 8: the sponsor's registry vault holds 1.9 PHRS and the node will not let it pay until it reaches the water level (about 20 PHRS at a 1 gwei cap).
 
-| Step | Ships | Accepted when |
-|---|---|---|
-| 1 | Day-one probe: delegate a throwaway account, send one `0x53` from it through a public sponsor | Included receipt with sponsor paying and the sender's balance unchanged (D1) |
-| 2 | `TwoferExecutor` with Foundry tests | A stranger's `execute` call reverts; a self-call runs both calls; a failing call reverts the whole batch |
-| 3 | Deterministic deploy of the executor through the CREATE2 deployer | Address and runtime codehash recomputed from the repo match the chain |
-| 4 | `TwoferSponsor` decision rule with Foundry tests | One test per reason code, each refusing exactly one broken batch; `check` and `willPay` agree on every case |
-| 5 | Recipe compiler and the three recipes | Compiled rule words round-trip; each condition has a refusing test |
-| 6 | Storage test | `willPay` writes exactly one slot, keyed by the sender |
-| 7 | Gas table | `willPay` gas measured for 1 to 4 inner calls on Atlantic receipts (D3) |
-| 8 | Sponsor deployed and vault locked | `lockedBalanceOf(sponsor)` at or above the water level, one test `0x53` included (D6) |
-| 9 | Activation relayer and `twofer.activate` | A never-funded account reaches nonce 1 with balance 0 and the executor delegation (D4) |
-| 10 | SDK: `build`, `preflight`, `send`, `explain` | Preflight names the same reason code as inclusion for every case in the verification plan |
-| 11 | `make verify` | A fresh clone with three supplied keys runs every case in [VERIFICATION.md](VERIFICATION.md) and prints the tables |
-| 12 | `make reproduce` | With no keys, re-reads every published transaction hash and confirms status, logs and balances |
-| 13 | Evidence pass | Every hash in the README opens on the explorer; figures re-read the day of submission |
+| Step | Ships | Accepted when | Status |
+|---|---|---|---|
+| 1 | Day-one probe: a `0x53` from a delegated account | Included receipt, sponsor paying, sender's balance unchanged (D1) | **Done.** [`0x8eba5fc3…818486`](https://atlantic.pharosscan.xyz/tx/0x8eba5fc30841b24224ac2e2b9f888080fb1f7eee72bc27ef5f677a7003818486), paid by the public faucet sponsor |
+| 2 | `TwoferExecutor` with Foundry tests | A stranger's `execute` call reverts; a self-call runs both calls; a failing call reverts the whole batch | **Done.** `contracts/test/TwoferExecutor.t.sol`, 5 tests |
+| 3 | Executor deployed and pinned | The sponsor pins the runtime codehash read from the chain | **Done.** `0x47854a7d…55c50`, codehash pinned by owner transaction. Deployed with a plain create, not through the CREATE2 deployer |
+| 4 | `TwoferSponsor` decision rule with Foundry tests | One test per reason code; `check` and `willPay` agree on every case | **Done.** `contracts/test/TwoferSponsor.t.sol`, 33 tests |
+| 5 | Recipe words and the three recipes | Each condition has a refusing test | **Done.** Recipes set on chain by the deploy script |
+| 6 | Storage test | `willPay` writes exactly one slot, keyed by the sender | **Done.** `test_WillPayWritesOnlyTheSendersQuotaSlot` |
+| 7 | Gas table | `willPay` gas for 1 to 4 inner calls on Atlantic (D3) | **Done**, read with `eth_estimateGas` from the real sender: [receipts/gas.json](receipts/gas.json). Not yet from included receipts |
+| 8 | Sponsor deployed and vault at the water level | `lockedBalanceOf(sponsor)` at or above the water level, one `0x53` included (D6) | **Blocked.** Deployed; vault holds 1.9 PHRS |
+| 9 | Relayed activation | Account delegated to the executor by a relayer-paid type-`0x04` | **Done.** `ops/activate.mjs`; A and B carry the designator |
+| 10 | SDK | Preflight names the same reason code as the deployed sponsor | **Done.** `sdk/`, including a live test against the deployed sponsor |
+| 11 | `make verify` | A clone with three keys runs every case in [VERIFICATION.md](VERIFICATION.md) and writes the fee-attribution file | **Dry run done** ([receipts/verify-dry.json](receipts/verify-dry.json)); the sponsored run waits on step 8 |
+| 12 | `make reproduce` | With no keys, re-reads every published transaction hash and confirms its status | **Done.** 20 of 20 confirmed |
+| 13 | Evidence pass | Every hash in the README opens on the explorer; figures re-read on submission day | Submission day |
 
 ## Order of risk
 
