@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { EXPLORER } from "@/lib/rpc"
+import { WalletButton } from "@/components/wallet-button"
 import { useHead } from "@/lib/store"
 
 /** The block height is the console's signature: it moves because the page reads the chain itself. */
@@ -47,8 +48,9 @@ export function SiteHeader({ title }: { title: string }) {
           <span className="mx-2 text-muted-foreground" aria-hidden="true">/</span>
           <span className="font-medium">{title}</span>
         </p>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
           <ChainHead />
+          <WalletButton />
         </div>
       </div>
     </header>
