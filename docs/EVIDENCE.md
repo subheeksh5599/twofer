@@ -74,3 +74,29 @@ for b in 0x1e65536 0x1e65537; do   # blocks 31,872,310 and 31,872,311
 done
 ```
 
+## Standard contracts already on Atlantic
+
+`eth_getCode` at `latest`:
+
+| Contract | Address | Code size |
+|---|---|---|
+| Permit2 | `0x000000000022D473030F116dDEE9F6B43aC78BA3` | 9,152 bytes |
+| Multicall3 | `0xcA11bde05977b3631167028862bE2a173976CA11` | 3,808 bytes |
+| EntryPoint v0.7 | `0x0000000071727De22E5E9d8BAf0edAc6f37da032` | 16,035 bytes |
+| CREATE2 deployer | `0x4e59b44847b379578588920cA78FbF26c0B4956C` | 69 bytes |
+| CREATE2 deployer (alternate) | `0x914d7Fec6aaC8cd542e72Bca78B30650d45643d7` | 69 bytes |
+
+Not deployed (0 bytes): the reference `Simple7702Account` at `0x4Cd241E8d1510e30b2076397afc7508Ae59C66c9` and a widely used 7702 delegator at `0x63c0c19a282a1B52b07dD5a65b58948A07DAE32B`. There is no standard 7702 executor on Atlantic, which is why Twofer deploys its own through the CREATE2 deployer.
+
+## Selectors
+
+Computed with `ethers.id(signature).slice(0, 10)`:
+
+| Signature | Selector |
+|---|---|
+| `willPay((uint256,address,uint64,uint64,uint256,uint256,(address,uint256,bytes)[],bytes))` | `0x1e0cf379` |
+| `execute(bytes32,bytes)` | `0xe9ae5c53` |
+| `approve(address,uint256)` | `0x095ea7b3` |
+| `deposit(uint256,address)` | `0x6e553f65` |
+| `swapExactTokensForTokens(uint256,uint256,address[],address,uint256)` | `0x38ed1739` |
+
