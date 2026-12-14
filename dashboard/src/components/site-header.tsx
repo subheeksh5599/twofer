@@ -42,7 +42,11 @@ export function SiteHeader({ title }: { title: string }) {
       <div className="flex w-full items-center gap-2 px-4 lg:px-6">
         <SidebarTrigger className="-ml-1" />
         <Separator orientation="vertical" className="mx-1 data-[orientation=vertical]:h-4" />
-        <h1 className="text-sm font-medium">{title}</h1>
+        <p className="text-sm">
+          <span className="text-muted-foreground">Console</span>
+          <span className="mx-2 text-muted-foreground" aria-hidden="true">/</span>
+          <span className="font-medium">{title}</span>
+        </p>
         <div className="ml-auto">
           <ChainHead />
         </div>
