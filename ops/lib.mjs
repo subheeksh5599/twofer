@@ -44,14 +44,19 @@ export const REGISTRY = getAddress("0x6971878d08a820dcd2ac83a879752788ade4f6c5")
 export const PERMIT2 = getAddress("0x000000000022D473030F116dDEE9F6B43aC78BA3")
 export const EXPLORER = "https://atlantic.pharosscan.xyz"
 
-export const pub = createPublicClient({ chain: atlantic, transport: http(undefined, { retryCount: 5, retryDelay: 800 }) })
+// A dedicated endpoint is recommended for verification runs (the public one allows 500 requests per
+// 5 minutes). PHAROS_RPC_URL in the shell or in .env overrides the public RPC; .env is optional here so
+// keyless commands such as reproduce work in a fresh clone.
+export const RPC_URL = process.env.PHAROS_RPC_URL || (existsSync(join(ROOT, ".env")) && loadEnv().PHAROS_RPC_URL) || atlantic.rpcUrls.default.http[0]
+
+export const pub = createPublicClient({ chain: atlantic, transport: http(RPC_URL, { retryCount: 5, retryDelay: 800 }) })
 
 export function wallet(pkName) {
   const env = loadEnv()
   const pk = env[pkName]
   if (!pk) throw new Error(`${pkName} is missing from .env`)
   const account = privateKeyToAccount(pk)
-  return { account, client: createWalletClient({ account, chain: atlantic, transport: http() }) }
+  return { account, client: createWalletClient({ account, chain: atlantic, transport: http(RPC_URL) }) }
 }
 
 export function artifact(file, name) {
