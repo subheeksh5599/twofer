@@ -5,7 +5,7 @@ export function PageHeader({ title, sentence, actions }: { title: string; senten
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h2 className="font-heading text-[28px] leading-tight font-medium tracking-[-0.02em]">{title}</h2>
+        <h1 className="font-heading text-[28px] leading-tight font-medium tracking-[-0.01em]">{title}</h1>
         {sentence && <p className="mt-1 max-w-[64ch] text-[15px] text-muted-foreground">{sentence}</p>}
       </div>
       {actions}
@@ -32,11 +32,11 @@ export function PanelHead({ title, aside, className }: { title: string; aside?: 
 }
 
 /** Label, figure, and what the figure is compared against. */
-export function Stat({ label, value, note, className }: { label: string; value: React.ReactNode; note?: React.ReactNode; className?: string }) {
+export function Stat({ label, value, note, text = false, className }: { label: string; value: React.ReactNode; note?: React.ReactNode; text?: boolean; className?: string }) {
   return (
     <div className={cn("min-w-0 rounded-2xl border bg-card px-5 py-4", className)}>
       <p className="text-[13px] text-muted-foreground">{label}</p>
-      <p className="num mt-1.5 truncate text-[26px] leading-tight font-medium tracking-[-0.01em]">{value}</p>
+      <p className={cn("mt-1.5 truncate text-2xl leading-tight font-medium", text ? "font-heading" : "num")}>{value}</p>
       {note && <p className="mt-1 text-[13px] text-muted-foreground">{note}</p>}
     </div>
   )

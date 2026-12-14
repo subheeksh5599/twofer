@@ -82,7 +82,7 @@ export function AccountPage() {
   const v = read ? verdict(read) : null
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Accounts" sentence="Read any Atlantic account and see which path willPay would take for it." />
+      <PageHeader title="Accounts" sentence="Read any Atlantic account and see which path willPay would take for it" />
 
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
         <label htmlFor="addr" className="sr-only">
@@ -114,7 +114,7 @@ export function AccountPage() {
       {read && v ? (
         <>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Stat label="Code" value={v.path} note={read.codeKind.kind === "contract" ? `${read.codeKind.bytes.toLocaleString("en-US")} bytes` : read.codeKind.kind === "empty" ? "No code" : "23-byte designator"} />
+            <Stat label="Code" text value={v.path} note={read.codeKind.kind === "contract" ? `${read.codeKind.bytes.toLocaleString("en-US")} bytes` : read.codeKind.kind === "empty" ? "No code" : "23-byte designator"} />
             <Stat label="Nonce" value={read.nonce.toLocaleString("en-US")} note={`At block ${read.block.toLocaleString("en-US")}`} />
             <Stat label="Balance" value={formatPhrs(read.balanceWei)} note={read.balanceWei === 0n ? "Never needs PHRS with Twofer" : "Native PHRS"} />
           </div>

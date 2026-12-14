@@ -37,7 +37,7 @@ export function EvidencePage() {
       )}
 
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <p className="num text-[40px] leading-none font-medium tracking-[-0.02em]">
+        <p className="num text-[32px] leading-none font-medium">
           {claims ? `${passed} of ${claims.length}` : "–"}
         </p>
         <p className="text-[15px] text-muted-foreground">
@@ -64,11 +64,11 @@ export function EvidencePage() {
             }
           />
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full text-left text-sm md:min-w-[640px]">
               <thead className="text-[13px] text-muted-foreground">
                 <tr className="border-y">
                   <th className="px-5 py-2 font-normal">Claim</th>
-                  <th className="px-3 py-2 font-normal">Recorded</th>
+                  <th className="hidden px-3 py-2 font-normal md:table-cell">Recorded</th>
                   <th className="px-3 py-2 font-normal">Read now</th>
                   <th className="px-5 py-2 text-right font-normal">Result</th>
                 </tr>
@@ -79,8 +79,13 @@ export function EvidencePage() {
                       .filter((c) => c.group === g)
                       .map((c) => (
                         <tr key={c.id} className="border-b last:border-b-0">
-                          <td className="px-5 py-3 align-top">{c.claim}</td>
-                          <td className="px-3 py-3 align-top">
+                          <td className="px-5 py-3 align-top">
+                            {c.claim}
+                            <p className="mt-1 text-[13px] text-muted-foreground md:hidden">
+                              Recorded <Mono>{c.recorded}</Mono>
+                            </p>
+                          </td>
+                          <td className="hidden px-3 py-3 align-top md:table-cell">
                             <Mono className="text-muted-foreground">{c.recorded}</Mono>
                           </td>
                           <td className="px-3 py-3 align-top">
