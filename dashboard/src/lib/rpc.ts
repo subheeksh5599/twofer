@@ -16,7 +16,23 @@ export class RpcError extends Error {
 
 let nextId = 1
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/** The public node rate-limits bursts with HTTP 429; back off and retry before giving up. */
 async function post(body: unknown, timeoutMs: number): Promise<unknown> {
+  const waits = [600, 1500, 3500]
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await postOnce(body, timeoutMs)
+    } catch (e) {
+      const limited = e instanceof RpcError && e.code === 429
+      if (!limited || attempt >= waits.length) throw e
+      await sleep(waits[attempt])
+    }
+  }
+}
+
+async function postOnce(body: unknown, timeoutMs: number): Promise<unknown> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
@@ -26,6 +42,7 @@ async function post(body: unknown, timeoutMs: number): Promise<unknown> {
       body: JSON.stringify(body),
       signal: ctrl.signal,
     })
+    if (res.status === 429) throw new RpcError("The Atlantic node is limiting how fast it answers; try again in a few seconds", 429)
     if (!res.ok) throw new RpcError(`The Atlantic node answered HTTP ${res.status}`)
     return await res.json()
   } catch (e) {
