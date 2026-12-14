@@ -75,8 +75,8 @@ And before any of this, every gasless account has to be activated, which today m
 
 ## Limits
 
-- A `0x53` from a delegated account is allowed by the spec and not yet observed. It is the first thing to test.
-- Decoding the batch costs gas inside `willPay`; batches are capped at 4 calls until it is measured.
+- A `0x53` from a delegated account has been included on Atlantic, paid by the public faucet sponsor. The same batch paid by TwoferSponsor waits on its vault reaching the water level.
+- Checking the batch costs gas inside `willPay`: about 100,000 for an approved approve + swap, measured on Atlantic. Batches are capped at 4 calls.
 - Reverts still cost the sponsor gas; all-or-nothing protects the user, not the sponsor's gas.
 - Three recipes, not a general rule language.
 - A self-deployed sponsor must lock the registry's water level before it sponsors anything.
