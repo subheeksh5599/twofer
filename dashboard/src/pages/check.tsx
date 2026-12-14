@@ -259,7 +259,13 @@ export function CheckPage() {
             <PanelHead title="willPay, in order" aside="docs/DESIGN.md" />
             <ol className="mt-3 border-t">
               {(result?.v?.steps ?? []).map((s) => (
-                <li key={s.step} className="grid grid-cols-[24px_minmax(0,1fr)] gap-3 border-b px-5 py-3 last:border-b-0">
+                <li
+                  key={s.step}
+                  className={cn(
+                    "grid grid-cols-[24px_minmax(0,1fr)] gap-3 border-b px-5 py-3 transition-colors duration-(--dur-short) ease-(--ease-out) last:border-b-0",
+                    s.status === "fail" && "bg-coral-soft",
+                  )}
+                >
                   <StepIcon status={s.status} />
                   <div className="min-w-0">
                     <p className="text-[15px]">
