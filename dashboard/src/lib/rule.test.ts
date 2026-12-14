@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { keccak256 } from "viem"
 
-import { applyPreset, build, defaultForm, EXAMPLE_ROUTER, EXAMPLE_TOKEN, PRESETS } from "./batch"
+import { applyPreset, build, defaultForm, ROUTER, TOKEN_IN, PRESETS, VAULT } from "./batch"
 import { classifyCode } from "./chain"
 import { runRule, type Environment } from "./rule"
 import { MODES, selectorOf, SIGNATURES } from "./spec"
@@ -15,11 +15,11 @@ const env = (over: Partial<Environment> = {}): Environment => ({
   delegateCodehash: keccak256(DELEGATE_CODE),
   gasCap: 1_000_000n,
   names: {
-    $TOKEN_IN: EXAMPLE_TOKEN,
-    $ROUTER: EXAMPLE_ROUTER,
-    $ASSET: EXAMPLE_TOKEN,
-    $VAULT: "0x0000000000000000000000000000000000004626",
-    $TOKEN: EXAMPLE_TOKEN,
+    $TOKEN_IN: TOKEN_IN,
+    $ROUTER: ROUTER,
+    $ASSET: TOKEN_IN,
+    $VAULT: VAULT,
+    $TOKEN: TOKEN_IN,
     $PERMIT2: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
   },
   forbidden: [],
@@ -54,6 +54,15 @@ describe("code classification", () => {
 })
 
 describe("decision rule", () => {
+  it("refuses when the sponsor reads as paused", () => {
+    expect(check(undefined, env({ paused: true })).reason).toBe("Paused")
+  })
+  it("refuses when the sender's quota is below the reservation, passes when it covers it", () => {
+    expect(check(undefined, env({ paused: false, quota: 1n })).reason).toBe("InsufficientQuota")
+    const v = check(undefined, env({ paused: false, quota: 10n ** 18n }))
+    expect(v.reason).toBeNull()
+    expect(v.steps.filter((s) => s.status === "skipped")).toHaveLength(0)
+  })
   it("passes the honest approve + swap and reserves gasLimit x maxFeePerGas", () => {
     const v = check()
     expect(v.reason).toBeNull()
@@ -98,7 +107,7 @@ describe("decision rule", () => {
     const plain = env({ senderCode: "0x" })
     const ok = { ...defaultForm(SENDER), recipe: "approve-permit2-v1" as const, spender: "0x000000000022D473030F116dDEE9F6B43aC78BA3" }
     expect(check(ok, plain).reason).toBeNull()
-    expect(check({ ...ok, spender: EXAMPLE_ROUTER }, plain).reason).toBe("NotAllowed")
+    expect(check({ ...ok, spender: ROUTER }, plain).reason).toBe("NotAllowed")
     expect(check(defaultForm(SENDER), plain).reason).toBe("NotAllowed")
   })
 

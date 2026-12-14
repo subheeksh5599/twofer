@@ -1,6 +1,7 @@
 import { encodeAbiParameters, encodeFunctionData, getAddress, type Hex } from "viem"
 
 import type { Call, Context } from "./rule"
+import { DEPLOYMENT } from "./deployment"
 import { ABI, MODES } from "./spec"
 
 /**
@@ -28,10 +29,11 @@ export type Form = {
   gasCap: string
 }
 
-/** Clearly synthetic placeholders: the rule only compares these, it never calls them. */
-export const EXAMPLE_TOKEN = "0x00000000000000000000000000000000000070c1"
-export const EXAMPLE_ROUTER = "0x0000000000000000000000000000000000007047"
-export const EXAMPLE_TOKEN_OUT = "0x00000000000000000000000000000000000070c2"
+/** The deployed Atlantic test environment the recipes are configured for (contracts/deployments/atlantic.json). */
+export const TOKEN_IN = DEPLOYMENT.tokenIn
+export const ROUTER = DEPLOYMENT.router
+export const TOKEN_OUT = DEPLOYMENT.tokenOut
+export const VAULT = DEPLOYMENT.vault
 
 export type Preset = { id: string; label: string; expect: string; patch: (f: Form) => Partial<Form> }
 
@@ -66,9 +68,9 @@ export function defaultForm(sender: string): Form {
     recipe: "approve-swap-v1",
     sender,
     caller: sender,
-    token: EXAMPLE_TOKEN,
-    target: EXAMPLE_ROUTER,
-    spender: EXAMPLE_ROUTER,
+    token: TOKEN_IN,
+    target: ROUTER,
+    spender: ROUTER,
     approveAmount: "100",
     spendAmount: "100",
     minOut: "95",
@@ -85,7 +87,7 @@ export function defaultForm(sender: string): Form {
 export function applyPreset(form: Form, p: Preset): Form {
   const base = defaultForm(form.sender)
   const next = { ...base, gasLimit: form.gasLimit, gasCap: form.gasCap, ...p.patch(base) }
-  if (next.recipe === "approve-deposit-v1") next.target = next.spender = "0x0000000000000000000000000000000000004626"
+  if (next.recipe === "approve-deposit-v1") next.target = next.spender = VAULT
   return next
 }
 
@@ -121,7 +123,7 @@ export function build(f: Form, deadline: bigint): Built {
       data: encodeFunctionData({
         abi: ABI,
         functionName: "swapExactTokensForTokens",
-        args: [big(f.spendAmount), big(f.minOut), [token, EXAMPLE_TOKEN_OUT], getAddress(f.recipient), deadline],
+        args: [big(f.spendAmount), big(f.minOut), [token, TOKEN_OUT], getAddress(f.recipient), deadline],
       }),
     })
   } else {
