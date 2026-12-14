@@ -1,27 +1,29 @@
 import { useEffect, useMemo, useState } from "react"
 import { Check, Minus, X } from "lucide-react"
-import { keccak256, type Hex } from "viem"
+import { encodeFunctionData, getAddress, keccak256, type Address, type Hex } from "viem"
 
-import { Mono, PageHeader, Panel, PanelHead } from "@/components/page"
+import { ExtLink, Mono, PageHeader, Panel, PanelHead, Pill } from "@/components/page"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
-import { applyPreset, build, defaultForm, EXAMPLE_ROUTER, EXAMPLE_TOKEN, PRESETS, type Form } from "@/lib/batch"
-import { ACTIVATION, classifyCode, formatGwei, formatPhrs, PERMIT2, readAccount, short, type AccountRead } from "@/lib/chain"
+import { applyPreset, build, defaultForm, ROUTER, TOKEN_IN, PRESETS, VAULT, type Form } from "@/lib/batch"
+import { classifyCode, formatGwei, formatPhrs, PERMIT2, readAccount, short, type AccountRead } from "@/lib/chain"
+import { DEPLOYMENT } from "@/lib/deployment"
 import { codehashOf } from "@/lib/evidence"
 import { href, useRoute } from "@/lib/router"
 import { runRule, type Environment, type Verdict } from "@/lib/rule"
+import { EXPLORER, rpcBatch } from "@/lib/rpc"
+import { onchainCheck, payerDataFor, SPONSOR_ABI } from "@/lib/sponsor"
 import { REASONS, RECIPES } from "@/lib/spec"
 import { useHead } from "@/lib/store"
 import { cn } from "@/lib/utils"
 
-const VAULT = "0x0000000000000000000000000000000000004626"
 const NAMES: Environment["names"] = {
-  $TOKEN_IN: EXAMPLE_TOKEN,
-  $ROUTER: EXAMPLE_ROUTER,
-  $ASSET: EXAMPLE_TOKEN,
+  $TOKEN_IN: TOKEN_IN,
+  $ROUTER: ROUTER,
+  $ASSET: TOKEN_IN,
   $VAULT: VAULT,
-  $TOKEN: EXAMPLE_TOKEN,
+  $TOKEN: TOKEN_IN,
   $PERMIT2: PERMIT2,
 }
 
@@ -78,15 +80,38 @@ function VerdictCard({ v, gasPrice }: { v: Verdict; gasPrice: bigint }) {
   )
 }
 
+function ChainAnswer({ chain, rule }: { chain: { reason: number; step: number | null; arg: number | null } | { error: string } | null; rule: string | null }) {
+  if (!chain) return <div className="rounded-2xl border bg-card px-5 py-3 text-sm text-muted-foreground">Asking the deployed TwoferSponsor</div>
+  if ("error" in chain) return <div className="rounded-2xl border bg-card px-5 py-3 text-sm text-coral-ink">The deployed sponsor could not be asked: {chain.error}</div>
+  const name = REASONS[chain.reason]?.name ?? `code ${chain.reason}`
+  const agrees = (rule ?? "Approved") === name
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-3 text-sm">
+      <span>
+        <span className="text-muted-foreground">TwoferSponsor.check() on Atlantic: </span>
+        <Mono className="text-[14px]">
+          {chain.reason} {name}
+        </Mono>
+        {chain.step !== null && <span className="text-muted-foreground">, inner call {chain.step}{chain.arg !== null ? `, argument ${chain.arg}` : ""}</span>}
+      </span>
+      <span className="flex items-center gap-3">
+        <Pill tone={agrees ? "ok" : "refused"}>{agrees ? "Agrees with the rule above" : "Differs from the rule above"}</Pill>
+        <ExtLink href={`${EXPLORER}/address/${DEPLOYMENT.sponsor}`}>Contract</ExtLink>
+      </span>
+    </div>
+  )
+}
+
 export function CheckPage() {
   const { query } = useRoute()
   const head = useHead((s) => s.head)
-  const [form, setForm] = useState<Form>(() => defaultForm(query.get("sender") ?? ACTIVATION.account))
+  const [form, setForm] = useState<Form>(() => ({ ...defaultForm(query.get("sender") ?? DEPLOYMENT.senderA), gasCap: DEPLOYMENT.maxGasPerTx.toString() }))
   const [preset, setPreset] = useState("honest-swap")
   const [account, setAccount] = useState<AccountRead | null>(null)
   const [delegateHash, setDelegateHash] = useState<Hex | null>(null)
   const [readError, setReadError] = useState<string | null>(null)
-  const [pinDelegate, setPinDelegate] = useState(true)
+  const [policy, setPolicy] = useState<{ paused: boolean; quota: bigint } | null>(null)
+  const [chain, setChain] = useState<{ reason: number; step: number | null; arg: number | null } | { error: string } | null>(null)
   const [retry, setRetry] = useState(0)
   // if the sender read failed (rate limit, network), try again every 5 s until it lands
   useEffect(() => {
@@ -110,6 +135,11 @@ export function CheckPage() {
           if (!live) return
           setAccount(a)
           setDelegateHash(null)
+          const [paused, quota] = await rpcBatch<[Hex, Hex]>([
+            { method: "eth_call", params: [{ to: DEPLOYMENT.sponsor, data: encodeFunctionData({ abi: SPONSOR_ABI, functionName: "paused" }) }, "latest"] },
+            { method: "eth_call", params: [{ to: DEPLOYMENT.sponsor, data: encodeFunctionData({ abi: SPONSOR_ABI, functionName: "quota", args: [a.address as Address] }) }, "latest"] },
+          ])
+          if (live) setPolicy({ paused: BigInt(paused) === 1n, quota: BigInt(quota) })
           if (a.codeKind.kind === "delegated") {
             const d = await codehashOf(a.codeKind.delegate)
             if (live) setDelegateHash(d.hash)
@@ -130,11 +160,16 @@ export function CheckPage() {
       const code = classifyCode(account.code)
       const env: Environment = {
         senderCode: account.code,
-        pinned: pinDelegate && code.kind === "delegated" && delegateHash ? [{ address: code.delegate, codehash: delegateHash }] : [],
-        delegateCodehash: delegateHash,
+        pinned: [{ address: DEPLOYMENT.executor, codehash: DEPLOYMENT.executorCodehash }],
+        delegateCodehash: code.kind === "delegated" ? delegateHash : null,
         gasCap: BigInt(form.gasCap || "0"),
         names: NAMES,
-        forbidden: [],
+        forbidden: [
+          { label: "the sponsor", address: DEPLOYMENT.sponsor },
+          { label: "the registry", address: DEPLOYMENT.registry },
+        ],
+        paused: policy?.paused,
+        quota: policy?.quota,
       }
       const v = runRule({ ...b.ctx, chainId: head.chainId, nonce: account.nonce, maxFeePerGas: head.gasPrice }, env)
       return { b, v, error: null as string | null }
@@ -142,7 +177,32 @@ export function CheckPage() {
       return { b: null, v: null, error: (e as Error).message }
     }
     // head.number changes every poll; only chain id, gas price and the clock matter here
-  }, [form, account, delegateHash, pinDelegate, head?.chainId, head?.gasPrice, head && Math.floor(head.timestamp / 60)])
+  }, [form, account, delegateHash, policy, head?.chainId, head?.gasPrice, head && Math.floor(head.timestamp / 60)])
+
+  // the same transaction, asked of the deployed TwoferSponsor: check() as an eth_call from the caller
+  const outer = result?.b?.outer
+  useEffect(() => {
+    if (!outer || !account || !head) return
+    let live = true
+    const t = setTimeout(() => {
+      onchainCheck(getAddress(form.caller) as Address, {
+        chainId: BigInt(head.chainId),
+        sender: getAddress(form.sender) as Address,
+        nonce: BigInt(account.nonce),
+        gasLimit: BigInt(form.gasLimit || "0"),
+        maxFeePerGas: head.gasPrice,
+        calls: [{ to: outer.to, value: outer.value, data: outer.data }],
+        payerData: payerDataFor(form.recipe),
+      })
+        .then((r) => live && setChain(r))
+        .catch((e) => live && setChain({ error: (e as Error).message }))
+    }, 250)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [outer?.data, outer?.to, account, form.caller, form.gasLimit, form.recipe, head?.gasPrice])
 
   const recipe = RECIPES.find((r) => r.id === form.recipe)!
   const spendLabel = form.recipe === "approve-deposit-v1" ? "Deposit assets" : "Swap amountIn"
@@ -244,18 +304,15 @@ export function CheckPage() {
               </div>
             </details>
 
-            <label className="flex items-start gap-2.5 text-sm text-muted-foreground">
-              <input type="checkbox" checked={pinDelegate} onChange={(e) => setPinDelegate(e.target.checked)} className="mt-0.5 size-4 accent-[var(--primary)]" />
-              <span>
-                Treat the sender’s current delegate as the pinned executor. Nothing is pinned yet because TwoferExecutor is not deployed; untick to see today’s answer.
-              </span>
-            </label>
           </div>
         </Panel>
 
         <div className="flex min-w-0 flex-col gap-4">
           {result?.v && head ? (
-            <VerdictCard v={result.v} gasPrice={head.gasPrice} />
+            <>
+              <VerdictCard v={result.v} gasPrice={head.gasPrice} />
+              <ChainAnswer chain={chain} rule={result.v.reason} />
+            </>
           ) : (
             <div className="rounded-2xl border bg-card px-6 py-5 text-sm text-muted-foreground">
               {result?.error ?? readError ?? "Reading the sender and the chain head"}
@@ -319,7 +376,7 @@ export function CheckPage() {
                   </ol>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Token, router and vault are example addresses. The rule only compares them; nothing is called and nothing is sent.{" "}
+                  Token, router and vault are Twofer’s test contracts on Atlantic. This page only reads; nothing is signed or sent.{" "}
                   <a href={href("recipes")} className="text-primary underline-offset-4 hover:underline">
                     See the recipes
                   </a>
