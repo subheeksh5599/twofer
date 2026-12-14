@@ -1,0 +1,14 @@
+# secrets and local notes
+.env
+.env.*
+!.env.example
+RUNBOOK.md
+RESEARCH.md
+PROPOSAL.md
+
+# build output
+node_modules/
+out/
+cache/
+broadcast/
+reports/
