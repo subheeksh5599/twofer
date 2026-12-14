@@ -37,3 +37,26 @@ ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 | Standard contracts on Atlantic (Permit2, Multicall3, CREATE2 deployer) | **Live on the chain** | `eth_getCode` reads ([evidence](docs/EVIDENCE.md#standard-contracts-already-on-atlantic)) |
 | Boundary verification receipts | Not run | Plan in [docs/VERIFICATION.md](docs/VERIFICATION.md) |
 
+## The 20-second pitch
+
+Every gasless app on Pharos today makes a user send two sponsored transactions to approve a token and use it. The sponsor pays twice, and if the second step is refused, the user is left with an open approval, which is exactly how approval-phishing drains work. Twofer makes it one transaction. The user's account delegates once, through EIP-7702, to a minimal batch executor. From then on, approve + swap is a single `0x53` call to the account itself, and the sponsor's `willPay` decodes the batch before anything runs. It pays only when the batch matches a recipe: the spender must be the next call's target, the approve amount must equal what that call spends, and the output must go back to the sender. One reservation, all or nothing, and no allowance left open. There is no signing server, no bundler, and no change to the app. A relayer pays once to activate and delegate the account, so the user never needs PHRS.
+
+## Table of contents
+
+- [Live status](#live-status)
+- [The 20-second pitch](#the-20-second-pitch)
+- [What Twofer is NOT](#what-twofer-is-not)
+- [The problem I set out to solve](#the-problem-i-set-out-to-solve)
+- [What I am building](#what-i-am-building)
+- [Architecture](#architecture)
+- [One transaction, step by step](#one-transaction-step-by-step)
+- [Where each guarantee is enforced](#where-each-guarantee-is-enforced)
+- [Who controls what](#who-controls-what)
+- [Attack → test](#attack--test)
+- [Expected protocol behaviour vs a real discrepancy](#expected-protocol-behaviour-vs-a-real-discrepancy)
+- [Build plan](#build-plan)
+- [Limitations](#limitations)
+- [Security](#security)
+- [Documentation](#documentation)
+- [License](#license)
+
