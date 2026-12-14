@@ -29,7 +29,7 @@ export function App() {
         <AppSidebar />
         <SidebarInset>
           <SiteHeader title={NAV.find((n) => n.route === route)?.title ?? ""} />
-          <div key={route} className="mx-auto w-full max-w-[1440px] px-4 py-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200 lg:px-6 lg:py-8">
+          <div key={route} className="mx-auto w-full max-w-[1440px] px-4 py-6 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-(--dur-short) lg:px-6 lg:py-8">
             <Page />
           </div>
         </SidebarInset>

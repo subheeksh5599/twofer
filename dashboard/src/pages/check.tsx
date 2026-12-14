@@ -59,7 +59,7 @@ function VerdictCard({ v, gasPrice }: { v: Verdict; gasPrice: bigint }) {
     <div
       key={v.reason ?? "ok"}
       className={cn(
-        "rounded-2xl px-6 py-5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200",
+        "rounded-2xl px-6 py-5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--dur-short)",
         refused ? "bg-coral text-coral-foreground" : "bg-primary text-primary-foreground",
       )}
       aria-live="polite"
@@ -158,7 +158,7 @@ export function CheckPage() {
               setForm((f) => applyPreset(f, p))
             }}
             className={cn(
-              "rounded-md border px-3 py-1.5 text-[13px] transition-[color,background-color,border-color,transform] duration-150 ease-(--ease-out) active:scale-[0.97]",
+              "rounded-md border px-3 py-1.5 text-[13px] transition-[color,background-color,border-color,transform] duration-(--dur-micro) ease-(--ease-out) active:scale-[0.97]",
               preset === p.id ? "border-primary bg-accent text-accent-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
@@ -209,7 +209,7 @@ export function CheckPage() {
             </div>
 
             <details className="group rounded-lg border px-4 py-3">
-              <summary className="cursor-pointer text-sm text-muted-foreground transition-colors duration-150 ease-(--ease-out) select-none hover:text-foreground">
+              <summary className="cursor-pointer text-sm text-muted-foreground transition-colors duration-(--dur-micro) ease-(--ease-out) select-none hover:text-foreground">
                 Attack controls
               </summary>
               <div className="mt-4 grid gap-4">

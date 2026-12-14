@@ -25,11 +25,11 @@ export function ChainHead() {
       href={`${EXPLORER}/block/${head.number}`}
       target="_blank"
       rel="noreferrer"
-      className="group flex items-center gap-2 rounded-md px-2 py-1 text-sm transition-colors duration-150 ease-(--ease-out) hover:bg-muted"
+      className="group flex items-center gap-2 rounded-md px-2 py-1 text-sm transition-colors duration-(--dur-micro) ease-(--ease-out) hover:bg-muted"
       title={error ?? "Latest block on Pharos Atlantic"}
     >
       <span className="text-muted-foreground">{stale ? "Last block read" : "Block"}</span>
-      <span key={head.number} className="num font-medium text-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
+      <span key={head.number} className="num font-medium text-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--dur-short)">
         {head.number.toLocaleString("en-US")}
       </span>
     </a>

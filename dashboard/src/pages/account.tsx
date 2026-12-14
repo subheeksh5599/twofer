@@ -98,7 +98,7 @@ export function AccountPage() {
           <a
             key={p.address}
             href={href("account", { a: p.address })}
-            className="rounded-md border bg-card px-2.5 py-1 text-[13px] text-muted-foreground transition-colors duration-150 ease-(--ease-out) hover:bg-muted hover:text-foreground"
+            className="rounded-md border bg-card px-2.5 py-1 text-[13px] text-muted-foreground transition-colors duration-(--dur-micro) ease-(--ease-out) hover:bg-muted hover:text-foreground"
           >
             {p.label}
           </a>

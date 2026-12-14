@@ -52,7 +52,7 @@ export function ExtLink({ href, children, className }: { href: string; children:
       href={href}
       target="_blank"
       rel="noreferrer"
-      className={cn("text-primary underline-offset-4 transition-colors duration-150 ease-(--ease-out) hover:underline", className)}
+      className={cn("text-primary underline-offset-4 transition-colors duration-(--dur-micro) ease-(--ease-out) hover:underline", className)}
     >
       {children}
     </a>
