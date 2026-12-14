@@ -90,8 +90,11 @@ export type RawTx = { hash: string; type: string; from: string; to: string | nul
 
 /** Transaction types in the last `n` blocks, read as raw JSON so unknown types (0x53) survive. */
 export async function scanRecent(head: number, n: number) {
+  type Block = { number: string; timestamp: string; transactions: RawTx[] } | null
   const reqs = Array.from({ length: n }, (_, i) => ({ method: "eth_getBlockByNumber", params: ["0x" + (head - i).toString(16), true] }))
-  const blocks = await rpcBatch<({ number: string; timestamp: string; transactions: RawTx[] } | null)[]>(reqs, 20_000)
+  const blocks: Block[] = []
+  // small batches, one after another, so a scan never trips the node's rate limit
+  for (let i = 0; i < reqs.length; i += 25) blocks.push(...(await rpcBatch<Block[]>(reqs.slice(i, i + 25), 20_000)))
   const byType = new Map<string, number>()
   const special: RawTx[] = []
   let first = Infinity
