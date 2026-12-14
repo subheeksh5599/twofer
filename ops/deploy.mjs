@@ -11,6 +11,8 @@ const { account, client } = wallet("DEPLOYER_PRIVATE_KEY")
 const A = privateKeyToAccount(env.PRIVATE_KEY_A).address
 const B = privateKeyToAccount(env.PRIVATE_KEY_B).address
 const QUOTA = parseEther(process.env.QUOTA ?? "0.005")
+// any sender may reserve this much in total without being listed: 10 batches of 300,000 gas at 1 gwei
+const DEFAULT_QUOTA = parseEther(process.env.DEFAULT_QUOTA ?? "0.003")
 const MAX_GAS = BigInt(process.env.MAX_GAS_PER_TX ?? "500000")
 
 const fees = { maxFeePerGas: 2_000_000_000n, maxPriorityFeePerGas: 0n }
@@ -45,7 +47,7 @@ const sp = artifact("TwoferSponsor.sol", "TwoferSponsor").abi
 let executor, tokenIn, tokenOut, router, vault
 if (prev) {
   ;({ executor, tokenIn, tokenOut, router, vault } = prev)
-  txs.push(...prev.txs.filter((t) => !/pin executor|set recipe|quota for|TwoferSponsor/.test(t.label)))
+  txs.push(...prev.txs.filter((t) => !/pin executor|set recipe|quota|TwoferSponsor/.test(t.label)))
 }
 if (!prev) executor = await deploy("TwoferExecutor", "TwoferExecutor.sol", "TwoferExecutor")
 const sponsor = await deploy("TwoferSponsor", "TwoferSponsor.sol", "TwoferSponsor", [account.address, REGISTRY, MAX_GAS])
@@ -58,10 +60,17 @@ if (!prev) {
   await send("send A 1,000 TWIN", tokenIn, token, "transfer", [A, parseEther("1000")])
   await send("send B 1,000 TWIN", tokenIn, token, "transfer", [B, parseEther("1000")])
 }
+// token faucet so anyone can try a recipe; kept across sponsor-only redeploys
+let faucet = prev?.faucet
+if (!faucet) {
+  faucet = await deploy("TwoferTokenFaucet", "TwoferTokenFaucet.sol", "TwoferTokenFaucet", [tokenIn, parseEther("100")])
+  await send("fund faucet with TWIN", tokenIn, token, "transfer", [faucet, parseEther("400000")])
+}
 await send("pin executor", sponsor, sp, "pinExecutor", [executor, true])
 for (const r of recipes({ tokenIn, router, vault })) {
   await send(`set recipe ${Buffer.from(r.id.slice(2), "hex").toString().replace(/\0+$/, "")}`, sponsor, sp, "setRecipe", [r.id, r.batch, r.steps, r.conds])
 }
+await send("default quota", sponsor, sp, "setDefaultQuota", [DEFAULT_QUOTA])
 await send("quota for A", sponsor, sp, "setQuota", [A, QUOTA])
 await send("quota for B", sponsor, sp, "setQuota", [B, QUOTA])
 
@@ -84,6 +93,8 @@ const out = {
   senderA: A,
   senderB: B,
   quotaWei: QUOTA.toString(),
+  defaultQuotaWei: DEFAULT_QUOTA.toString(),
+  faucet,
   previousSponsors: prev ? [...(prev.previousSponsors ?? []), prev.sponsor] : [],
   maxGasPerTx: MAX_GAS.toString(),
   txs,
