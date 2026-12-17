@@ -146,6 +146,24 @@ Atlantic schedules transactions in parallel and detects conflicts by contract an
 
 `willPay` writes one slot, owned by the sender. Two different senders' Twofer transactions never write the same slot. The registry settles the sponsor's vault once per block, so the vault is not a per-transaction shared write either.
 
+### Reading account code inside `willPay`
+
+The Pharos sponsor guidance asks that `willPay` be deterministic and make no external calls. Twofer reads two other accounts, and it does so without a call:
+
+| Read | Opcode | Why it is needed |
+|---|---|---|
+| `ctx.sender.code` | `EXTCODESIZE` + `EXTCODECOPY` | Picks the path: empty code is a plain account; a 23-byte `0xef0100 ‖ delegate` designator is a 7702 account |
+| `delegate.codehash` | `EXTCODEHASH` | Pins the code a batch will run under, so a re-delegation to other code is refused |
+
+Why this stays inside the rules:
+
+- **No call.** These opcodes read account state and transfer no control: there is no `CALL`, `STATICCALL` or `DELEGATECALL` in `willPay`, so no third-party code runs during the decision. The deployed bytecode does hold 5 `CALL` and 2 `STATICCALL` opcodes; every one sits in an owner-only vault function (`setVaultMaxGasPrice`, `fundVault`, `requestVaultExit`, `claimVaultExit`), none reachable from `willPay` or `check`. It holds no `TIMESTAMP`, `NUMBER` or `BLOCKHASH`.
+- **Deterministic.** Code is part of state. For a given pre-state every node reads the same bytes and reaches the same answer. No block values are read.
+- **Read set, not write set.** Both reads only join the transaction's read set. The sender's code changes only through the sender's own type-`0x04` transaction, which is already ordered with the sender's `0x53`s by nonce. The executor has no storage and no self-destruct path, so its codehash never changes. Neither read can serialise two different senders.
+- **Admission vs execution.** If the sender re-delegates between the pool's admission run and execution, the decision at execution reads the new code and refuses it (`UnknownExecutor`); the protocol only counts the execution decision.
+
+Tests: `test_7_UnknownExecutor_Unpinned`, `test_7_UnknownExecutor_Redelegated`, `test_6_NotAllowed_ContractSender`, and `test_CheckAndWillPayAgreeOnEveryCase`.
+
 ## Threat model
 
 | Attacker | Goal | Answer |
