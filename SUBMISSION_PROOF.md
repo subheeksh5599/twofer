@@ -10,7 +10,7 @@ Every hash below opens on [atlantic.pharosscan.xyz](https://atlantic.pharosscan.
 |---|---|
 | Account B control transaction | Live, on ChallengeSponsor, with the assigned B wallet |
 | Two or more boundaries with on-chain evidence | Four boundaries with receipts and `remainingBudgetWei` readings at stated blocks, on ChallengeSponsor, with the assigned A/B/C wallets |
-| TwoferSponsor's own policy boundaries | 42 Foundry tests, plus `check()` previews from the real senders against the deployed TwoferSponsor |
+| TwoferSponsor's own policy boundaries | 43 Foundry tests, plus `check()` previews from the real senders against the deployed TwoferSponsor |
 
 TwoferSponsor is deployed at `0xa9ac01b437462b8Dff0B03C4cd70e2DD135Ff9E6`, but its registry vault holds 1.9 PROS, below the water level. The node refuses any `0x53` that names it (`errcode 164, TX_SPONSOR_BELOW_WATER_LEVEL`). Following the organisers' Step 2 guidance for unfunded Track 1 policies, the live control and boundaries run against ChallengeSponsor, and Twofer's own policy is proven by tests and `check()` previews.
 
@@ -54,7 +54,7 @@ No discrepancy was found.
 
 | Evidence | Where |
 |---|---|
-| 42 Foundry tests, one or more per reason code, including `check()` and `willPay` agreeing on every case and `willPay` writing only the sender's slot | `contracts/test/`, run by `make test` and CI |
+| 43 Foundry tests, one or more per reason code, including `check()` and `willPay` agreeing on every case and `willPay` writing only the sender's slot | `contracts/test/`, run by `make test` and CI |
 | `check()` from the real senders, against the deployed TwoferSponsor, for 12 A/B/C cases | [docs/receipts/verify-dry.json](docs/receipts/verify-dry.json); table in [docs/VERIFICATION.md](docs/VERIFICATION.md) |
 | Every reason code answered on chain by `check()` and `willPay` as `eth_call`s | [docs/receipts/atlantic.json](docs/receipts/atlantic.json) |
 | Approve + swap as one `0x53` from an EIP-7702 account delegated to `TwoferExecutor`, paid by the public faucet sponsor: sender's PROS unchanged, allowance 0 afterwards | [`0x8eba5fc3…818486`](https://atlantic.pharosscan.xyz/tx/0x8eba5fc30841b24224ac2e2b9f888080fb1f7eee72bc27ef5f677a7003818486), block 34,625,189 |

@@ -28,7 +28,7 @@ Recipe conditions are packed words: an argument can equal the sender or a consta
 ## Test
 
 ```bash
-forge test        # 42 tests
+forge test        # 43 tests
 ```
 
 `TwoferSponsor.t.sol` has one refusal per reason code. It also checks that `check()` and `willPay` agree, that `willPay` writes only the sender's quota slot, that a body revert after approval still leaves no allowance, and it fuzzes over-approval. `Vault.t.sol` covers the owner-only registry controls against a stand-in registry.
