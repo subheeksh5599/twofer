@@ -135,6 +135,13 @@ contract SponsorTest is Base {
         _assertDecline(A, _batchCtx(A, calls, RecipeWords.APPROVE_SWAP), TwoferSponsor.Reason.NotInRecipe);
     }
 
+    function test_11_NotInRecipe_WrongTarget() public {
+        // the swap calldata is sent to another contract (the vault) instead of the recipe's router
+        TwoferExecutor.Call[] memory calls = _honestSwap(A);
+        calls[1].to = address(vault);
+        _assertDecline(A, _batchCtx(A, calls, RecipeWords.APPROVE_SWAP), TwoferSponsor.Reason.NotInRecipe);
+    }
+
     function test_11_NotInRecipe_UnknownRecipe() public {
         _assertDecline(A, _batchCtx(A, _honestSwap(A), "no-such-recipe"), TwoferSponsor.Reason.NotInRecipe);
     }
