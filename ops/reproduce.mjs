@@ -9,16 +9,20 @@ const sources = [
   ["deployment", DEPLOYMENT],
   ["receipts", join(ROOT, "docs/receipts/atlantic.json")],
   ["verify", join(ROOT, "docs/receipts/verify.json")],
+  ["challenge-01", join(ROOT, "evidence/challenge-sponsor/challenge-01-isolation.json")],
+  ["challenge-02", join(ROOT, "evidence/challenge-sponsor/challenge-02-ledger-forensics.json")],
 ]
 
 // Collect every {hash, expected status} pair from the JSON files, wherever it sits.
 function collect(node, path, acc) {
   if (Array.isArray(node)) node.forEach((v, i) => collect(v, `${path}[${i}]`, acc))
   else if (node && typeof node === "object") {
-    const hash = node.tx ?? node.hash
+    const hash = node.tx ?? node.txHash ?? node.hash
     if (typeof hash === "string" && /^0x[0-9a-fA-F]{64}$/.test(hash)) {
-      const status = node.status ?? node.receipt?.status
-      acc.push({ path, hash, expect: typeof status === "string" ? status : null, label: node.label ?? node.id ?? path })
+      const raw = node.statusRaw ?? node.status ?? node.receipt?.status
+      // Our files say "success"/"reverted"; the organisers' kit says "REVERTED (0x0)" with statusRaw 0/1.
+      const status = raw === 1 || raw === "0x1" || /^success/i.test(String(raw)) ? "success" : raw === 0 || raw === "0x0" || /^revert/i.test(String(raw)) ? "reverted" : null
+      acc.push({ path, hash, expect: status, label: node.label ?? node.id ?? path })
     }
     for (const [k, v] of Object.entries(node)) collect(v, `${path}.${k}`, acc)
   }
