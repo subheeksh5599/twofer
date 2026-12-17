@@ -26,6 +26,8 @@ ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 
 ## Live status
 
+> **Submission proof:** [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md). `make reproduce` re-reads all 25 published transactions without keys.
+
 | Surface | Status | The evidence |
 |---|---|---|
 | Twofer sponsor contract (`TwoferSponsor`) | **Deployed** | `0xa9ac01b437462b8Dff0B03C4cd70e2DD135Ff9E6`; 13 preflight cases answered on chain ([receipts](docs/receipts/atlantic.json), [contracts](contracts/README.md)) |
@@ -37,6 +39,7 @@ ONE TRANSACTION  =  ONE RESERVATION  =  ZERO ALLOWANCE LEFT BEHIND
 | Activating a never-funded account with no PHRS | **Seen on the chain** | One relayer-paid type-`0x04` tx moved a zero-balance account from nonce 0 to 1, balance 0 before and after ([evidence](docs/EVIDENCE.md#a-never-funded-account-activated-with-zero-phrs)) |
 | A `0x53` sent from a delegated account | **Sent** | The approve + swap row above: a delegated account's `0x53`, included with status success |
 | Standard contracts on Atlantic (Permit2, Multicall3, CREATE2 deployer) | **Live on the chain** | `eth_getCode` reads ([evidence](docs/EVIDENCE.md#standard-contracts-already-on-atlantic)) |
+| **Account B control and boundaries (submission proof)** | **On chain** | B's control and 4 boundaries with receipts and budget readings, on ChallengeSponsor with the assigned A/B/C wallets: [SUBMISSION_PROOF.md](SUBMISSION_PROOF.md) |
 | Boundary verification receipts | **Run as reads; sponsored run waits on the vault** | Every reason code from `check()` and `willPay` as `eth_call`s from the real sender ([receipts](docs/receipts/atlantic.json)); `make verify-dry` answers all 12 A/B/C cases ([dry run](docs/receipts/verify-dry.json)); `make verify` sends them as `0x53`s once the vault is funded ([plan](docs/VERIFICATION.md)) |
 | `willPay` gas on Atlantic | **Measured** | About 100,000 gas for an approved approve + swap check, about 72,000 for a plain account's single call, read with `eth_estimateGas` from the real sender ([gas](docs/receipts/gas.json)) |
 | Keyless reproduction | **Passing** | `make reproduce` confirms all 20 published transactions on Atlantic |
